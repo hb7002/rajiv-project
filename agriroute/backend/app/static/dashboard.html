@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgriRoute - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="dashboard">
+<header><b>AgriRoute</b><nav><a href="dashboard.html">Dashboard</a><a href="mandis.html">Find mandi</a><a href="profile.html">Profile</a><button id="logout">Log out</button></nav></header>
+<main>
+<h1>Dashboard</h1>
+<p id="totals"></p>
+<p><a href="mandis.html">Find the best mandi in your state using your transport cost</a></p>
+
+<h2>Forecast advice (demo villages)</h2>
+<form id="recommend">
+  <label>Village <select name="village_id" required></select></label>
+  <label>Onion quantity (kg) <input name="quantity_kg" type="number" min="1" max="100000" required></label>
+  <label>Vehicle <select name="vehicle_type" required></select></label>
+  <button>Get advice</button>
+</form>
+<p id="advice"></p>
+<div class="scroll"><table id="ranking"></table></div>
+
+<h2>Add a past sale</h2>
+<form id="sale">
+  <label>Date <input name="sale_date" type="date" required></label>
+  <label>Mandi <select name="mandi_id" required></select></label>
+  <label>Sold to (trader or person) <input name="buyer_name" maxlength="60" required></label>
+  <label>Quantity (kg) <input name="quantity_kg" type="number" min="1" step="any" required></label>
+  <label>Price per kg (Rs) <input name="price_per_kg" type="number" min="0.01" step="any" required></label>
+  <label>Total expenses (Rs) <input name="expenses" type="number" min="0" step="any" value="0"></label>
+  <label>Notes <input name="notes" maxlength="200"></label>
+  <button>Save record</button>
+</form>
+
+<h2>My records</h2>
+<div class="scroll"><table id="sales"></table></div>
+<h2>By mandi</h2>
+<div class="scroll"><table id="by_mandi"></table></div>
+<h2>By buyer</h2>
+<div class="scroll"><table id="by_buyer"></table></div>
+
+<h2>Prediction and actual price</h2>
+<form id="compare">
+  <label>Mandi <select name="mandi_id" required></select></label>
+  <label>Days ahead <select name="horizon"><option value="7">7</option><option value="1">1</option></select></label>
+  <button>Compare</button>
+</form>
+<p id="summary"></p>
+<div class="scroll"><table id="comparison"></table></div>
+<p id="message" role="alert"></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

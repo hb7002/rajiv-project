@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgriRoute - Profile</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="profile">
+<header><b>AgriRoute</b><nav><a href="dashboard.html">Dashboard</a><a href="mandis.html">Find mandi</a><a href="profile.html">Profile</a><button id="logout">Log out</button></nav></header>
+<main>
+<h1>My profile</h1>
+<form id="profile">
+  <label>Name <input name="name" minlength="2" maxlength="60" required></label>
+  <label>Mobile number <input name="phone" disabled></label>
+  <label>Email <input name="email" disabled></label>
+  <label>State <select name="state" required></select></label>
+  <label>District <input name="district" minlength="2" maxlength="60" required></label>
+  <label>Village and address <input name="address" minlength="3" maxlength="200" required></label>
+  <label>PIN code <input name="pincode" inputmode="numeric" pattern="[1-9][0-9]{5}" required></label>
+  <button>Save changes</button>
+</form>
+<button id="delete" class="danger">Delete my account and records</button>
+<p id="message" role="alert"></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

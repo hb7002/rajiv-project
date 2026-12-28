@@ -1,0 +1,4 @@
+vehicle_type,capacity_kg,rate_per_km
+pickup,1500,22
+tempo,3000,30
+truck,10000,55

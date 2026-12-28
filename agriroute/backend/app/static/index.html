@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgriRoute - Log in</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index">
+<header><b>AgriRoute</b></header>
+<main>
+<h1>Farmer login</h1>
+<form id="login">
+  <label>Mobile number <input name="phone" inputmode="numeric" pattern="[6-9][0-9]{9}" required></label>
+  <label>Password <input name="password" type="password" required></label>
+  <button>Log in</button>
+</form>
+<p>New farmer? <a href="signup.html">Sign up</a></p>
+<p id="message" role="alert"></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

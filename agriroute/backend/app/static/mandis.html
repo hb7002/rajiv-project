@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgriRoute - Find mandi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="mandis">
+<header><b>AgriRoute</b><nav><a href="dashboard.html">Dashboard</a><a href="mandis.html">Find mandi</a><a href="profile.html">Profile</a><button id="logout">Log out</button></nav></header>
+<main>
+<h1>Find the best mandi (onion)</h1>
+<p>Enter your transport cost for each mandi you can reach. 1 quintal = 100 kg.</p>
+<form id="best">
+  <label>State <select name="state" required></select></label>
+  <label>Filter by district <input id="district"></label>
+  <label>Onion quantity (kg) <input name="quantity_kg" type="number" min="1" max="100000" step="any" required></label>
+  <button>Find best for me</button>
+</form>
+<p id="result"></p>
+<div class="scroll"><table id="ranked"></table></div>
+<p id="count"></p>
+<p id="from"></p>
+<div class="scroll"><table id="mandis"></table></div>
+<p id="message" role="alert"></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "agriroute-mailer",
+  "private": true,
+  "description": "Sends OTP emails with nodemailer",
+  "dependencies": {
+    "nodemailer": "^11.4.0"
+  }
+}
