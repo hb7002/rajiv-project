@@ -1,31 +1,27 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AgriRoute - Sign up</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fcf9ef">
+<title>Create account · AgriRoute</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bulletin.css">
+<link rel="stylesheet" href="harvest-route.css">
+<link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+<script defer src="app.js"></script>
 </head>
-<body data-page="signup">
-<header><b>AgriRoute</b></header>
-<main>
-<h1>New farmer sign up</h1>
-<form id="signup">
-  <label>Name <input name="name" minlength="2" maxlength="60" required></label>
-  <label>Mobile number <input name="phone" inputmode="numeric" pattern="[6-9][0-9]{9}" required></label>
-  <label>State <select name="state" required></select></label>
-  <label>District <input name="district" minlength="2" maxlength="60" required></label>
-  <label>Village and address <input name="address" minlength="3" maxlength="200" required></label>
-  <label>PIN code <input name="pincode" inputmode="numeric" pattern="[1-9][0-9]{5}" required></label>
-  <label>Email (the OTP is sent here) <input name="email" type="email" maxlength="254"></label>
-  <button type="button" id="send_otp">Send OTP</button>
-  <label>OTP (6 digits) <input name="otp" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
-  <label>Password (8 or more characters) <input name="password" type="password" minlength="8" maxlength="72" required></label>
-  <button>Create account</button>
-</form>
-<p><a href="index.html">Already registered? Log in</a></p>
-<p id="message" role="alert"></p>
-</main>
-<script src="app.js"></script>
-</body>
-</html>
+<body class="bulletin-auth" data-page="signup">
+<a class="skip-link" href="#main-content">Skip to main content</a><div class="entry-shell"><header class="entry-masthead"><a class="bulletin-brand" href="index.html"><img src="assets/route-mark.svg" alt="" width="32" height="32"><span><strong>AgriRoute<span class="brand-dot">.</span></strong><small>Good harvests go further.</small></span></a><a href="index.html">Sign in →</a></header><main id="main-content" class="entry-main"><figure class="entry-poster route-poster registration-poster"><img src="assets/route-journey.svg" alt="Illustrated journey from field to market"><div class="poster-copy"><p class="bulletin-kicker">The harvest route</p><h2>Good harvests<br>go further.</h2></div><figcaption>Field &nbsp; — &nbsp; Transport &nbsp; — &nbsp; Market</figcaption></figure>
+<form id="signup" class="entry-register-form"><header class="registration-title"><p class="bulletin-kicker">Farmer registration</p><h1>Register your farm profile</h1><p class="bulletin-muted">Set your home location, verify your mobile number and choose a password.</p></header>
+<section class="entry-row"><div><h2>1. Farmer identity</h2><p>Your name appears in your workspace and sales records. Email is optional.</p></div><div class="entry-fields">
+<label>Full name<input name="name" minlength="2" maxlength="60" autocomplete="name" placeholder="Your name" required></label>
+<label>Email (optional)<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="Your email"></label></div></section>
+<section class="entry-row"><div><h2>2. Farm location</h2><p>Used for mandi distance and transport estimates.</p></div><div class="entry-fields"><label>State<select name="state" required></select></label><label>District<input name="district" minlength="2" maxlength="60" placeholder="Your district" required></label>
+<label class="address-field">Village / street / locality<input name="address" minlength="3" maxlength="200" autocomplete="street-address" placeholder="Village, street or locality" required></label><label>PIN code<input name="pincode" inputmode="numeric" pattern="[1-9][0-9]{5}" autocomplete="postal-code" placeholder="6-digit PIN" required></label></div></section>
+<section class="entry-row"><div><h2>3. Verification &amp; password</h2><p>Verify your 10-digit mobile number with a one-time code and choose a password.</p></div><div class="entry-fields">
+<label>Mobile number<div class="input-prefix"><span>+91</span><input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" autocomplete="tel-national" placeholder="10-digit number" required></div></label>
+<div class="otp-group"><label>6-digit registration OTP<input name="otp" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="6-digit OTP" required></label><button type="button" id="send_otp" class="bulletin-secondary">Send OTP</button></div>
+<label class="span-two">Password (min. 8 characters)<div class="password-wrap"><input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Create password" required><button class="password-toggle" type="button" aria-label="Show password">Show</button></div></label><div id="message" class="inline-message span-two" role="alert" aria-live="polite"></div></div></section>
+<div class="entry-actions"><a href="index.html">Already registered? Sign in →</a><button type="submit" class="bulletin-primary">Create account</button></div>
+</form></main><footer class="entry-footer"><span>AgriRoute · Good harvests go further.</span><span>Onion markets · Current MVP</span></footer></div></body></html>

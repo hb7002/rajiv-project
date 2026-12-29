@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fcf9ef">
+<title>Sales records · AgriRoute</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bulletin.css">
+<link rel="stylesheet" href="harvest-route.css">
+<link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+<script defer src="app.js"></script>
+</head>
+<body class="bulletin-page bulletin-inner-page" data-page="sales">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <aside class="bulletin-sidebar">
+    <div>
+      <a href="dashboard.html" class="bulletin-brand">
+        <img src="assets/route-mark.svg" alt="" width="28" height="28">
+        <span><strong>AgriRoute<span class="brand-dot">.</span></strong><small>Good harvests go further.</small></span>
+      </a>
+      <nav class="bulletin-nav" aria-label="Main navigation">
+        <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg><span>Overview</span></a>
+        <a href="mandis.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h16"/></svg><span>Mandis</span></a>
+        <a href="forecast.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V4m0 15h18M6 15l5-6 4 3 5-7"/></svg><span>Outlook</span></a>
+        <a href="sales.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8m-8 4h5"/></svg><span>Sales</span></a>
+      </nav>
+      <div class="publication-note"><span class="bulletin-label">Ledger type</span><p>Farmer-recorded actuals, distinct from market estimates.</p></div>
+    </div>
+    <a class="bulletin-account" href="profile.html" aria-label="My profile">
+      <span class="bulletin-avatar" id="avatar">AR</span>
+      <span><strong id="nav-name">Profile</strong><small id="account-location"></small></span>
+    </a>
+  </aside>
+
+  <header class="bulletin-mobile-header">
+    <a href="dashboard.html" class="bulletin-brand">
+      <img src="assets/route-mark.svg" alt="" width="26" height="26">
+      <strong>AgriRoute<span class="brand-dot">.</span></strong>
+    </a>
+    <div><time id="mobile-date"></time><a href="profile.html" class="bulletin-avatar" id="mobile-avatar" aria-label="My profile">AR</a></div>
+  </header>
+
+<main class="bulletin-main" id="main-content">
+<header class="bulletin-masthead inner-masthead"><div><h1>Sales records</h1><p>Actual sales and expenses recorded by you.</p></div><button type="button" id="open-sale" class="bulletin-primary" disabled>+ Record new sale</button></header>
+<section class="sale-statement" aria-label="Recorded sales summary">
+  <div class="statement-lead"><span>Recorded net revenue</span><strong id="metric-revenue">—</strong><p>Across <b id="metric-sales">—</b> sales · <b id="metric-quantity">—</b> kg sold</p></div>
+  <div class="statement-equation"><div><span>Gross sale value</span><strong id="metric-gross">—</strong></div><div><span>Recorded expenses</span><strong id="metric-expenses">—</strong></div><p>Net is the sum of recorded sale returns after expenses.</p></div>
+</section>
+<p id="totals" class="visually-hidden" role="status">Loading recorded sales…</p>
+<section class="sale-record-section"><div class="price-report-heading"><h2>Completed mandi receipts</h2><span>Recorded actuals</span></div><div class="register-table sales-desktop-table"><table id="sales" class="responsive-ledger sale-receipts"></table></div><ul id="mobile-sales" class="mobile-sales-list" aria-label="Recorded sales"></ul></section>
+<div class="sales-breakdowns">
+<section><div class="price-report-heading"><h2>By mandi</h2><span>Net revenue</span></div><div id="by-mandi-summary" class="sales-group-list"></div></section>
+<section><div class="price-report-heading"><h2>By buyer</h2><span>Net revenue</span></div><div id="by-buyer-summary" class="sales-group-list"></div></section>
+</div>
+<dialog id="sale-dialog" class="sale-dialog bulletin-dialog"><div class="heading-row"><h2>Record a past sale</h2><button class="bulletin-secondary" id="close-sale" type="button" aria-label="Close sale form">Close ×</button></div><form id="sale" class="form-grid two"><label>Date<input name="sale_date" type="date" required></label><label>Mandi<select name="mandi_id" required></select></label><label class="span-two">Buyer or trader<input name="buyer_name" maxlength="60" placeholder="Name" required></label><label>Quantity (kg)<input name="quantity_kg" type="number" min="1" step="any" required placeholder="500"></label><label>Price (₹/kg)<input name="price_per_kg" type="number" min="0.01" step="any" required placeholder="28"></label><label>Expenses (₹)<input name="expenses" type="number" min="0" step="any" value="0"></label><label>Notes<input name="notes" maxlength="200" placeholder="Optional"></label><button class="bulletin-primary span-two" type="submit">Save sale <span>+</span></button></form><div id="sale-message" role="alert" aria-live="polite" class="inline-message"></div></dialog></main>  <nav class="bulletin-bottom-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg><span>Home</span></a>
+    <a href="mandis.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h16"/></svg><span>Ranking</span></a>
+    <a href="forecast.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V4m0 15h18M6 15l5-6 4 3 5-7"/></svg><span>Prices</span></a>
+    <a href="sales.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8m-8 4h5"/></svg><span>Sales</span></a>
+    <a href="profile.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Profile</span></a>
+  </nav>
+<div id="message" class="toast" role="alert" aria-live="polite" hidden></div></body></html>
