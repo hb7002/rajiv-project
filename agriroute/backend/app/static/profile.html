@@ -1,13 +1,68 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#162219"><title>Farmer Profile · AgriRoute</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fcf9ef">
+<title>Farmer Profile · AgriRoute</title>
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="bulletin.css">
+<link rel="stylesheet" href="harvest-route.css">
+<link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+<script defer src="app.js"></script>
+</head>
+<body class="bulletin-page bulletin-inner-page" data-page="profile">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <aside class="bulletin-sidebar">
+    <div>
+      <a href="dashboard.html" class="bulletin-brand">
+        <img src="assets/route-mark.svg" alt="" width="28" height="28">
+        <span><strong>AgriRoute<span class="brand-dot">.</span></strong><small>Good harvests go further.</small></span>
+      </a>
+      <nav class="bulletin-nav" aria-label="Main navigation">
+        <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg><span>Overview</span></a>
+        <a href="mandis.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h16"/></svg><span>Mandis</span></a>
+        <a href="forecast.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V4m0 15h18M6 15l5-6 4 3 5-7"/></svg><span>Outlook</span></a>
+        <a href="sales.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8m-8 4h5"/></svg><span>Sales</span></a>
+      </nav>
+      <div class="publication-note"><span class="bulletin-label">Profile & settings</span><p>Your account and farm location.</p></div>
+    </div>
+    <a class="bulletin-account" href="profile.html" aria-current="page" aria-label="My profile">
+      <span class="bulletin-avatar" id="avatar">AR</span>
+      <span><strong id="nav-name">Profile</strong><small id="account-location"></small></span>
+    </a>
+  </aside>
 
-<script defer src="app.js"></script></head><body data-page="profile" class="workspace-page"><div class="background-art" aria-hidden="true"><i></i><b></b><svg viewBox="0 0 800 200" preserveAspectRatio="none"><path d="M0 140 C170 65 310 160 475 92 S690 38 800 80"/><path d="M12 170 C180 95 330 185 490 122 S700 72 800 110"/></svg></div><a class="skip-link" href="#main-content">Skip to main content</a><header class="masthead"><div class="masthead-inner"><a class="brand" href="dashboard.html"><span class="brand-icon"><svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <circle cx="19" cy="8.5" r="3" fill="#E09F3E"></circle>
-          <path d="M4 21.5C8 16.5 12 15.5 16.5 17C20 18.2 22.5 15.5 24 13.5" stroke="#3D5242" stroke-width="2" stroke-linecap="round"></path>
-          <path d="M5 23.5C10.5 23 13 18.5 16.5 17C19.5 15.7 22 16 24.5 17.5" stroke="#FBF7EF" stroke-width="2.2" stroke-linecap="round"></path>
-          <circle cx="16.5" cy="17" r="2" fill="#E09F3E"></circle>
-        </svg></span><span><strong>AgriRoute</strong><small>Market Intelligence</small></span></a><nav aria-label="Main navigation"><a href="dashboard.html">Today's Call</a><a href="mandis.html">Mandi Ranking</a><a href="forecast.html">Price Forecast</a><a href="sales.html">Sales Ledger</a></nav><div class="header-actions"><span class="status"><i></i>Onion market</span><a class="account" href="profile.html" aria-label="My profile" aria-current="page"><span class="avatar" id="avatar">AR</span><span id="nav-name">Profile</span></a></div></div></header>
-<main id="main-content" class="page-content profile-grid"><div class="profile-column"><section class="card profile-card"><div class="profile-identity"><span class="big-avatar" id="profile-avatar">AR</span><div><span class="hand">Your farmer profile</span><h1 id="profile-name">Farmer</h1><p class="muted" id="profile-location"></p></div></div><img class="scene " src="assets/profile.webp" alt="Farm lane and tractor under a banyan tree" width="900" height="540"></section><section class="card heading-row"><div><h2>Session & account</h2><p class="muted">End your current session.</p></div><button class="primary accent-button" id="logout" type="button">Sign out</button></section></div>
-<div class="profile-column"><section class="card"><p class="hand">Used for market distance estimates</p><h2>Personal details</h2><p class="muted">Your registered phone number and email cannot be changed here.</p><form id="profile" class="form-grid two"><label>Full name<input name="name" minlength="2" maxlength="60" required></label><label>Mobile number<input name="phone" disabled></label><label class="span-two">Email<input name="email" disabled></label><label>State<select name="state" required></select></label><label>District<input name="district" minlength="2" maxlength="60" required></label><label class="span-two">Village and address<input name="address" minlength="3" maxlength="200" required></label><label>PIN code<input name="pincode" inputmode="numeric" pattern="[1-9][0-9]{5}" required></label><div class="profile-submit"><button class="primary" type="submit">Save changes <span>→</span></button></div></form></section><section class="card danger-zone"><div><h2>Delete account</h2><p class="muted">Permanently removes your profile and sales records.</p></div><button id="delete" class="danger" type="button">Delete my account</button></section></div></main><div id="message" class="toast" role="alert" aria-live="polite" hidden></div></body></html>
+  <header class="bulletin-mobile-header">
+    <a href="dashboard.html" class="bulletin-brand">
+      <img src="assets/route-mark.svg" alt="" width="26" height="26">
+      <strong>AgriRoute<span class="brand-dot">.</span></strong>
+    </a>
+    <div><time id="mobile-date"></time><a href="profile.html" aria-current="page" class="bulletin-avatar" id="mobile-avatar" aria-label="My profile">AR</a></div>
+  </header>
+
+<main class="bulletin-main" id="main-content">
+<header class="profile-identity"><div class="profile-heading"><span class="bulletin-avatar" id="profile-avatar">AR</span><div><p class="bulletin-kicker">Your workspace</p><h1 id="profile-name">Farmer</h1><p id="profile-location"></p></div></div><button id="logout" type="button" class="bulletin-secondary">Sign out</button></header>
+<form id="profile" class="farmer-profile-form">
+  <div class="profile-form-grid">
+  <section class="profile-edit-section">
+    <h2>Account details</h2><p class="bulletin-muted">Your registered name and contact information.</p>
+    <div class="profile-fields"><label>Full name<input name="name" minlength="2" maxlength="60" autocomplete="name" required></label><label>Mobile number <small>Read-only</small><input name="phone" disabled></label><label>Email <small>Read-only</small><input name="email" disabled></label></div>
+  </section>
+  <section class="profile-edit-section">
+    <h2>Farm location</h2><p class="bulletin-muted">Used as the origin for mandi distance estimates.</p>
+    <div class="profile-fields"><label>State<select name="state" required></select></label><label>District<input name="district" minlength="2" maxlength="60" required></label><label>Village / street / locality<input name="address" minlength="3" maxlength="200" autocomplete="street-address" required></label><label>PIN code<input name="pincode" inputmode="numeric" pattern="[1-9][0-9]{5}" autocomplete="postal-code" required></label></div>
+  </section>
+  </div>
+  <section class="profile-language"><div><h2>Interface language</h2><p class="bulletin-muted">English is currently supported.</p></div><div class="language-availability"><strong>English <span>Active</span></strong><span>मराठी · Planned</span></div></section>
+  <div class="profile-save"><button class="bulletin-primary" type="submit" disabled>Save profile changes</button></div>
+</form>
+<section class="account-removal"><div><h2>Delete account</h2><p class="bulletin-muted">Permanently removes your profile and all recorded sales. This cannot be undone.</p></div><button id="delete" class="bulletin-secondary" type="button" disabled>Delete account</button></section>
+<dialog id="delete-dialog" class="bulletin-dialog"><h2>Delete your account?</h2><p>Your profile and all saved sales will be permanently removed.</p><div class="dialog-actions"><button id="cancel-delete" type="button" class="bulletin-secondary">Cancel</button><button id="confirm-delete" type="button" class="bulletin-primary">Permanently delete</button></div><p id="delete-status" class="inline-message" role="alert"></p></dialog></main>  <nav class="bulletin-bottom-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg><span>Home</span></a>
+    <a href="mandis.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h16"/></svg><span>Ranking</span></a>
+    <a href="forecast.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V4m0 15h18M6 15l5-6 4 3 5-7"/></svg><span>Prices</span></a>
+    <a href="sales.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8m-8 4h5"/></svg><span>Sales</span></a>
+    <a href="profile.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Profile</span></a>
+  </nav>
+<div id="message" class="toast" role="alert" aria-live="polite" hidden></div></body></html>

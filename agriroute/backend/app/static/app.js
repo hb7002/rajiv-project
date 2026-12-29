@@ -5,7 +5,8 @@ const page = document.body.dataset.page;
 const token = () => sessionStorage.getItem("token");
 const fmt = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 const number = (n) => n !== null && n !== undefined && n !== "" && Number.isFinite(Number(n)) ? fmt.format(Number(n)) : "—";
-const rupee = (n) => number(n) === "—" ? "—" : "₹" + number(n);
+const moneyFmt = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rupee = (n) => number(n) === "—" ? "—" : (Number(n) < 0 ? "−" : "") + "₹" + moneyFmt.format(Math.abs(Number(n)));
 const present = (n) => n !== null && n !== undefined && n !== "" && Number.isFinite(Number(n));
 const make = (tag, text, className) => {
   const el = document.createElement(tag);
@@ -52,6 +53,30 @@ function show(text, type = "error") {
 }
 const formData = (form) => Object.fromEntries(new FormData(form));
 
+function fieldReveal(el, cls = "field-reveal") {
+  if (!el || el.hidden || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+function fieldBusy(el, busy) {
+  if (el) el.setAttribute("aria-busy", String(busy));
+}
+function fieldRowPositions(tableEl) {
+  return new Map(Array.from(tableEl.querySelectorAll("tbody tr[data-market]"), row =>
+    [row.dataset.market, row.getBoundingClientRect().top]));
+}
+function fieldReorder(tableEl, before) {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+  for (const row of tableEl.querySelectorAll("tbody tr[data-market]")) {
+    if (!before.has(row.dataset.market) || !row.animate) continue;
+    const delta = before.get(row.dataset.market) - row.getBoundingClientRect().top;
+    if (Math.abs(delta) < 2) continue;
+    row.animate([{transform: `translateY(${delta}px)`}, {transform: "translateY(0)"}],
+      {duration: 320, easing:"cubic-bezier(.2,.75,.2,1)"});
+  }
+}
+
 function onSubmit(id, handler) {
   const form = $(id);
   form.addEventListener("submit", async (e) => {
@@ -59,10 +84,10 @@ function onSubmit(id, handler) {
     const button = form.querySelector('button[type="submit"],button:not([type])');
     if (button?.disabled) return;
     const old = button ? Array.from(button.childNodes).map(node => node.cloneNode(true)) : [];
-    if (button) { button.disabled = true; button.textContent = "Working…"; }
+    if (button) { button.disabled = true; button.textContent = "Working…"; fieldBusy(button, true); }
     show("");
     try { await handler(formData(form), form); } catch (err) { show(err.message); }
-    finally { if (button) { button.disabled = false; button.replaceChildren(...old); } }
+    finally { if (button) { fieldBusy(button, false); button.disabled = false; button.replaceChildren(...old); } }
   });
 }
 
@@ -90,9 +115,10 @@ function table(id, columns, rows, emptyText = "No records yet") {
   }
   rows.forEach((row) => {
     const tr = tbody.insertRow();
-    columns.forEach(([, get]) => {
+    columns.forEach(([title, get]) => {
       const value = get(row);
       const cell = tr.insertCell();
+      cell.dataset.label = title;
       if (value instanceof Node) cell.append(value);
       else cell.textContent = value ?? "—";
     });
@@ -126,6 +152,8 @@ const ADVICE = {
 const initials = (name) => String(name || "AgriRoute").trim().split(/\s+/).slice(0, 2).map(s => s[0]?.toUpperCase() || "").join("") || "AR";
 function setUser(me) {
   if ($("#avatar")) $("#avatar").textContent = initials(me.name);
+  if ($("#mobile-avatar")) $("#mobile-avatar").textContent = initials(me.name);
+  if ($("#account-location")) $("#account-location").textContent = [me.district, me.state].filter(Boolean).join(" · ");
   if ($("#nav-name")) $("#nav-name").textContent = String(me.name || "Profile").trim().split(/\s+/)[0];
   if ($("#greeting")) $("#greeting").textContent = "Namaste, " + (me.name || "farmer") + ".";
   if ($("#profile-avatar")) $("#profile-avatar").textContent = initials(me.name);
@@ -133,44 +161,258 @@ function setUser(me) {
   if ($("#profile-location")) $("#profile-location").textContent = [me.district, me.state].filter(Boolean).join(", ");
 }
 
-function renderRecommend(res, names) {
-  const advice = ADVICE[res.advice] || ["Recommendation", "Review the estimates below."];
-  const where = res.advice_mandi_id ? names[res.advice_mandi_id] || res.advice_mandi_id : "";
-  $("#decision-title").textContent = advice[0] + (where ? " · " + where : "");
-  const recommended = (res.mandis || []).find(r => r.mandi_id === res.advice_mandi_id);
-  const best = recommended || (res.mandis || [])[0];
-  $("#rec-net").textContent = rupee(best?.today?.net_revenue);
-  $("#rec-distance").textContent = number(best?.distance_km);
-  $("#rec-window").textContent = advice[0];
-  if(res.advice === "sell_now" && present(recommended?.today?.net_revenue)){
-    const amount=make("span",rupee(recommended.today.net_revenue)+" net today","hero-amount");
-    $("#decision-title").append(amount);
+function bulletinDate(iso, compact = false) {
+  const date = typeof iso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(iso + "T00:00:00Z") : null;
+  if (!date || Number.isNaN(date.getTime())) return "—";
+  const options = compact ? { day: "numeric", month: "short", timeZone: "UTC" } : { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" };
+  return new Intl.DateTimeFormat("en-IN", options).format(date);
+}
+
+function bulletinPriceDate(iso) {
+  const date = typeof iso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(iso + "T00:00:00Z") : null;
+  return date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date) : "—";
+}
+
+function setBulletinDate(iso) {
+  if (!iso) {
+    const now = new Date();
+    iso = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
   }
-  const warnings = Array.isArray(res.warnings) ? res.warnings : [];
-  $("#advice").textContent = [advice[1], res.close_call ? "Close call between the top mandis." : "", ...warnings].filter(Boolean).join(" ");
+  for(const [id,compact] of [["#bulletin-date",false],["#mobile-date",true]]) {
+    const el=$(id);if(el){el.textContent=bulletinDate(iso,compact);el.dateTime=iso;}
+  }
+}
+
+function vehicleName(value) {
+  return String(value || "").replace(/[_-]+/g, " ").replace(/\b\w/g, s => s.toUpperCase());
+}
+
+function deductionsFor(row, quantity, vehicle) {
+  const net = row?.today?.net_revenue, price = row?.today?.price_per_kg;
+  if (!present(net) || !present(price) || !present(quantity) || Number(quantity) <= 0) return { gross: null, deductions: null, freight: null, other: null };
+  const gross = Math.round(Number(quantity) * Number(price) * 100) / 100;
+  const deductions = Math.round((gross - Number(net)) * 100) / 100;
+  const capacity = vehicle?.capacity_kg, rate = vehicle?.rate_per_km, km = row?.distance_km;
+  const canCalculate = present(capacity) && Number(capacity) > 0 && present(rate) && Number(rate) >= 0 && present(km) && Number(km) >= 0;
+  const freight = canCalculate ? Math.round(Math.ceil(Number(quantity) / Number(capacity)) * Number(km) * Number(rate) * 100) / 100 : null;
+  const other = present(freight) ? Math.round((deductions - freight) * 100) / 100 : null;
+  return { gross, deductions, freight, other };
+}
+
+function usableWeek(row) {
+  const w = row?.week;
+  return Boolean(row && !row.stale && w && [w.expected, w.low, w.high].every(present) && Number(w.low) <= Number(w.expected) && Number(w.expected) <= Number(w.high));
+}
+
+function recommendationView(res, quantity, vehicle) {
+  const rows = Array.isArray(res.mandis) ? res.mandis : [];
+  const fresh = rows.filter(r => !r.stale && present(r.today?.net_revenue)).sort((a, b) => Number(b.today.net_revenue) - Number(a.today.net_revenue));
+  const bestToday = fresh[0] || null;
+  const bestWeek = fresh.filter(usableWeek).sort((a, b) => Number(b.week.expected) - Number(a.week.expected))[0] || null;
+  const supported = Object.hasOwn(ADVICE, res.advice);
+  let status = supported ? res.advice : "not_sure";
+  const target = fresh.find(r => r.mandi_id === res.advice_mandi_id) || null;
+  if (!bestToday) status = "no_recent_data";
+  if (status === "wait" && !usableWeek(target)) status = "not_sure";
+  if (status === "sell_now" && !target) status = "not_sure";
+  const selected = status === "no_recent_data" ? null : status === "not_sure" ? bestToday : target;
+  const primaryNet = selected ? status === "wait" ? selected.week.expected : selected.today.net_revenue : null;
+  const receipt = deductionsFor(selected, quantity, vehicle);
+  return { rows, fresh, bestToday, bestWeek, status, selected, primaryNet, receipt };
+}
+
+function costText(n) {
+  if (!present(n)) return "—";
+  return Number(n) > 0 ? "−" + rupee(n) : Number(n) < 0 ? "+" + rupee(Math.abs(Number(n))) : rupee(0);
+}
+
+function marketTitle(row, names) {
+  return row?.name || names[row?.mandi_id] || row?.mandi_id || "Mandi";
+}
+
+function renderBulletinLedger(view, names, quantity, vehicle) {
+  const { rows, bestToday } = view;
+  const values = rows.map(row => ({ ...row, ...deductionsFor(row, quantity, vehicle) }))
+    .sort((a,b) => Number(!!a.stale)-Number(!!b.stale) ||
+      (present(b.today?.net_revenue) ? Number(b.today.net_revenue) : -Infinity) -
+      (present(a.today?.net_revenue) ? Number(a.today.net_revenue) : -Infinity));
+  const topPositive = Math.max(0, ...values.filter(r=>!r.stale && present(r.today?.net_revenue)).map(r=>Number(r.today.net_revenue)));
+  const netGap = r => r.stale || !bestToday || !present(r.today?.net_revenue) ? "—" : r.mandi_id === bestToday.mandi_id ? "Top" : costText(Number(bestToday.today.net_revenue) - Number(r.today?.net_revenue));
+  const dateLabel = r => "Price: " + bulletinPriceDate(r.price_date) + (r.stale ? " · Stale" : "");
+  table("#ranking", [
+    ["Market / price date", r => {
+      const cell = make("span");
+      cell.append(make("span", marketTitle(r, names), "market-name"), make("span", dateLabel(r), "market-date" + (r.stale ? " is-stale" : "")));
+      return cell;
+    }],
+    ["Dist.", r => present(r.distance_km) ? number(r.distance_km) + " km" : "—"],
+    ["Gross", r => rupee(r.gross)],
+    ["Deductions", r => costText(r.deductions)],
+    ["Net revenue", r => rupee(r.today?.net_revenue)],
+    ["Vs. best", netGap]
+  ], values, "No eligible mandis returned.");
+  const tableRows = $("#ranking").querySelectorAll("tbody tr");
+  values.forEach((row, i) => {
+    const tr = tableRows[i];
+    if (!tr) return;
+    if (row.stale) tr.classList.add("stale-market");
+    if (row.mandi_id === bestToday?.mandi_id) tr.classList.add("best-today");
+    tr.cells[4]?.classList.add("net-column");
+    if (row.mandi_id === bestToday?.mandi_id) tr.cells[5]?.classList.add("best-value");
+  });
+  const mobile = $("#mobile-ranking");
+  mobile.replaceChildren();
+  if (!values.length) mobile.append(make("li", "No eligible mandis returned."));
+  for (const [index,row] of values.entries()) {
+    const item = make("li");
+    if (row.mandi_id === bestToday?.mandi_id) item.classList.add("best-today");
+    const heading = make("div",undefined,"ag-ranking-heading");
+    heading.append(make("span", String(index+1).padStart(2,"0"), "ag-position"), make("span", marketTitle(row, names), "mobile-market-name"), make("span", rupee(row.today?.net_revenue), "mobile-net"));
+    const info = make("p", [present(row.distance_km) ? number(row.distance_km) + " km" : "Distance unavailable", "Gross " + rupee(row.gross), "Deductions " + costText(row.deductions)].join(" · "));
+    const date = make("span", dateLabel(row) + (row.stale ? "" : netGap(row) === "Top" ? " · Best fresh net today" : netGap(row) !== "—" ? " · " + netGap(row) + " vs. best" : ""), "mobile-date" + (row.stale ? " is-stale" : ""));
+    item.append(heading, info);
+    if (!row.stale && topPositive>0 && present(row.today?.net_revenue) && Number(row.today.net_revenue)>0) {
+      const track=make("div",undefined,"ag-net-track");
+      track.setAttribute("aria-hidden","true");
+      const bar=make("i");
+      bar.style.width=(Math.max(0,Math.min(100,Number(row.today.net_revenue)/topPositive*100)))+"%";
+      track.append(bar);item.append(track);
+    }
+    item.append(date);
+    mobile.append(item);
+  }
+}
+
+function renderBulletinOutlook(view, names) {
+  const { bestToday, bestWeek } = view;
+  $("#outlook-content").hidden = !bestToday;
+  $("#outlook-empty").hidden = !!bestToday;
+  $("#outlook-week").hidden = !bestWeek;
+  $("#week-unavailable").hidden = !bestToday || !!bestWeek;
+  if (!bestToday) return;
+  $("#today-market").textContent = marketTitle(bestToday, names);
+  $("#today-net").textContent = rupee(bestToday.today.net_revenue);
+  if (!bestWeek) return;
+  const week = bestWeek.week, today = Number(bestToday.today.net_revenue);
+  const low = Number(week.low), high = Number(week.high), expected = Number(week.expected);
+  $("#week-market").textContent = marketTitle(bestWeek, names);
+  $("#week-net").textContent = rupee(expected);
+  $("#week-range").textContent = rupee(low) + " – " + rupee(high);
+  const change = Math.round((expected - today) * 100) / 100;
+  $("#outlook-difference").textContent = change === 0 ? "The expected seven-day net equals today's best estimate." :
+    "Expected seven-day difference: " + (change > 0 ? "+" : "−") + rupee(Math.abs(change)) + ".";
+  const min = Math.min(low, today, expected), max = Math.max(high, today, expected);
+  const spread = Math.max(max - min, 1), start = min - spread * 0.09, end = max + spread * 0.09;
+  const pos = value => 4 + 272 * (value - start) / (end - start);
+  const setLine = (id, x1, x2) => {
+    const el = $(id);
+    el.setAttribute("x1", String(pos(x1)));
+    el.setAttribute("x2", String(pos(x2)));
+  };
+  setLine("#range-interval", low, high);
+  setLine("#range-expected", expected, expected);
+  setLine("#range-today", today, today);
+}
+
+let lastAnimatedNet = null;
+let netFrame = null;
+let journeyRevision=0;
+function revealNet(value) {
+  const el=$("#rec-net");
+  if(netFrame!==null) cancelAnimationFrame(netFrame);
+  const finalText=rupee(value);
+  el.textContent=finalText;
+  el.setAttribute("aria-label",finalText);
+  if (!present(value)) {lastAnimatedNet=null;return;}
+  const target=Number(value), from=lastAnimatedNet;
+  lastAnimatedNet=target;
+  if(!present(from)||from===target||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const start=performance.now();
+  const tick=now=>{
+    const t=Math.max(0,Math.min(1,(now-start)/360));
+    if(el.parentElement.closest("[hidden]")){el.textContent=finalText;netFrame=null;return;}
+    el.textContent=rupee(from+(target-from)*(1-Math.pow(1-t,3)));
+    if(t<1)netFrame=requestAnimationFrame(tick);else{el.textContent=finalText;netFrame=null;}
+  };
+  netFrame=requestAnimationFrame(tick);
+}
+function harvestCollapse(collapsed){
+  const strip=$(".harvest-strip"), button=$("#harvest-summary");
+  if(!strip||!button)return;
+  strip.dataset.collapsed=String(collapsed);
+  button.setAttribute("aria-expanded",String(!collapsed));
+  const label=button.querySelector("span");
+  if(label)label.textContent=collapsed?"Edit":"Hide";
+}
+function renderRecommend(res, names, harvest) {
+  const { quantity, vehicle, villageLabel, vehicleLabel } = harvest;
+  const view = recommendationView(res, quantity, vehicle);
+  const { status, selected, primaryNet, receipt, rows, fresh } = view;
+  const advice = ADVICE[status];
+  const action = status === "sell_now" ? "Sell now" : status === "wait" ? "Wait 7 days" : advice[0];
+  setBulletinDate(res.as_of);
   $("#advice-empty").hidden = true;
   $("#recommendation-content").hidden = false;
-  const rows = Array.isArray(res.mandis) ? res.mandis : [];
-  const cards = $("#recommend-cards");
-  cards.replaceChildren();
-  rows.slice(0, 2).forEach((r, i) => {
-    const card = make("article", undefined, "recommend-card");
-    const heading = make("div", undefined, "row-title");
-    heading.append(make("strong", r.name || names[r.mandi_id] || "Mandi"), make("span", "#" + (i + 1) + " · " + number(r.distance_km) + " km", "card-rank"));
-    const nums = make("div", undefined, "card-numbers");
-    for (const [label, value] of [["Net today", rupee(r.today?.net_revenue)], ["7-day net range", present(r.week?.low) && present(r.week?.high) ? rupee(r.week.low) + "–" + rupee(r.week.high) : "Unavailable"]]) {
-      const col = make("div");
-      col.append(make("small", label), make("strong", value));
-      nums.append(col);
-    }
-    card.append(heading, nums);
-    cards.append(card);
-  });
-  if (!rows.length) cards.append(make("p", "No eligible mandis returned."));
-  table("#ranking", [["Mandi", (r) => r.name], ["Distance (km)", (r) => number(r.distance_km)],
-    ["Price date", (r) => r.price_date], ["Net today (₹)", (r) => rupee(r.today?.net_revenue)],
-    ["7-day net range (₹)", (r) => present(r.week?.low) && present(r.week?.high) ? rupee(r.week.low) + "–" + rupee(r.week.high) : "Unavailable"]], rows, "No eligible mandis returned.");
   $("#ranking-panel").hidden = false;
+  $("#lead").dataset.calculated = "true";
+  $("#mobile-calc-art").hidden = false;
+  $("#rec-window").textContent = "Decision: " + action;
+  $("#rec-market-label").textContent = status === "not_sure" ? "Best fresh mandi today" : status === "no_recent_data" ? "No current recommendation" : "Recommended mandi";
+  $("#decision-title").textContent = selected ? marketTitle(selected, names) : "No recent prices";
+  $("#rec-distance").textContent = selected && present(selected.distance_km) ? number(selected.distance_km) + " km from " + villageLabel + " · " + vehicleLabel : "";
+  $("#rec-net-label").textContent = status === "wait" ? "Estimated net after 7 days" : "Estimated net today";
+  revealNet(primaryNet);
+  $("#rec-price-date").textContent = selected?.price_date ? "Price date: " + bulletinPriceDate(selected.price_date) : "No reliable estimate";
+  $("#decision-receipt").hidden = !selected;
+  $("#rec-gross").textContent = rupee(receipt.gross);
+  $("#rec-freight").textContent = costText(receipt.freight);
+  $("#rec-other").textContent = costText(present(receipt.freight) ? receipt.other : receipt.deductions);
+  $("#other-deductions-label").textContent = present(receipt.freight) ? "Other deductions" : "Total deductions";
+  const second = fresh.find(r => r.mandi_id !== selected?.mandi_id);
+  const gap = selected && status === "sell_now" && second && present(second.today?.net_revenue) ? Number(selected.today.net_revenue) - Number(second.today.net_revenue) : null;
+  $("#runner-up").hidden = !present(gap) || gap < 0;
+  $("#runner-up").textContent = present(gap) ? (gap === 0 ? "Same estimated net as " : "+" + rupee(gap) + " vs. ") + marketTitle(second, names) : "";
+  $("#advice").textContent = [
+    advice[1],
+    status === "wait" ? "The breakdown above is for selling today at this mandi." : "",
+    selected && Number(primaryNet) <= 0 ? "Estimated costs leave no positive net return." : "",
+    "Estimates are not guaranteed."
+  ].filter(Boolean).join(" ");
+  const warnings = Array.isArray(res.warnings) ? res.warnings.map(String) : [];
+  if (res.close_call) warnings.unshift("Close call between top markets: compare distance and uncertainty before deciding.");
+  $("#advice-warnings").replaceChildren(...warnings.map(w => make("li", w)));
+  $("#warnings-panel").hidden = !warnings.length;
+  $("#lot-label").textContent = "Active lot";
+  $("#lot-title").textContent = number(quantity) + " kg · Onion";
+  $("#lot-description").textContent = villageLabel + " · " + vehicleLabel;
+  $("#art-caption").textContent = selected ? villageLabel + " → " + marketTitle(selected, names) + " · Illustration" : "Market transport · Illustration";
+  $("#art-lot").textContent = number(quantity) + " kg";
+  const summary=$("#harvest-summary");
+  if(summary){
+    summary.replaceChildren(document.createTextNode(number(quantity)+" kg · Onion · "+vehicleLabel),make("span","Edit"));
+    summary.hidden=false;harvestCollapse(true);
+  }
+  const artwork=$(".route-scene img");
+  if(artwork && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) artwork.src="assets/route-journey.svg?comparison="+(++journeyRevision);
+  renderBulletinLedger(view, names, quantity, vehicle);
+  renderBulletinOutlook(view, names);
+  fieldReveal($("#recommendation-content"));
+  fieldReveal($("#ranking-panel"));
+}
+
+function resetBulletinResult() {
+  $("#advice-empty").hidden = false;
+  $("#recommendation-content").hidden = true;
+  $("#ranking-panel").hidden = true;
+  $("#warnings-panel").hidden = true;
+  delete $("#lead").dataset.calculated;
+  $("#mobile-calc-art").hidden = true;
+  $("#art-caption").textContent = "Farm-to-market journey · Illustration";
+  harvestCollapse(false);
+  if($("#harvest-summary"))$("#harvest-summary").hidden=true;
+  $("#art-lot").textContent = "";
+  $("#lot-label").textContent = "Market coverage";
+  $("#lot-title").textContent = "Onion market";
 }
 
 let chartRows = [];
@@ -195,11 +437,11 @@ function drawChart() {
   const low = Math.max(0, min - spread * .13), high = max + spread * .13;
   const X = i => pad.l + (chartRows.length === 1 ? w / 2 : i / (chartRows.length - 1) * w);
   const Y = v => pad.t + h - (Number(v) - low) / (high - low) * h;
-  ctx.font = '11px "Segoe UI", sans-serif'; ctx.textBaseline = "middle"; ctx.fillStyle = "#555C52";
+  ctx.font = '11px "Segoe UI", sans-serif'; ctx.textBaseline = "middle"; ctx.fillStyle = "#536156";
   for (let i = 0; i <= 4; i++) {
     const v = low + (high - low) * i / 4;
     const y = Y(v);
-    ctx.strokeStyle = "#DFD5C5"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(width-pad.r, y); ctx.stroke();
+    ctx.strokeStyle = "#DED9CA"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(width-pad.r, y); ctx.stroke();
     ctx.textAlign = "right"; ctx.fillText(number(v), pad.l - 8, y);
   }
   chartPoints = chartRows.map((r, i) => X(i));
@@ -213,12 +455,12 @@ function drawChart() {
   let segment = [];
   const fillBand = () => {
     if (segment.length < 2) { segment = []; return; }
-    ctx.fillStyle = "#E09F3E32"; ctx.beginPath();
+    ctx.fillStyle = "#acb7a055"; ctx.beginPath();
     segment.forEach((p,i) => i === 0 ? ctx.moveTo(X(p.i),Y(p.r.high)) : ctx.lineTo(X(p.i),Y(p.r.high)));
     [...segment].reverse().forEach(p => ctx.lineTo(X(p.i),Y(p.r.low))); ctx.closePath(); ctx.fill(); segment = [];
   };
   chartRows.forEach((r,i) => { if (present(r.low) && present(r.high)) segment.push({r,i}); else fillBand(); }); fillBand();
-  for (const [key, color, dashed] of [["actual","#3D5242",false],["expected","#9E3E14",true]]) {
+  for (const [key, color, dashed] of [["actual","#173631",false],["expected","#a65a37",true]]) {
     ctx.strokeStyle=color; ctx.lineWidth=2.3; ctx.lineJoin="round"; ctx.lineCap="round"; ctx.setLineDash(dashed?[6,4]:[]);
     ctx.beginPath(); let open=false;
     chartRows.forEach((r,i)=>{if(!present(r[key])){open=false;return;} if(open)ctx.lineTo(X(i),Y(r[key]));else{ctx.moveTo(X(i),Y(r[key]));open=true;}});
@@ -229,8 +471,8 @@ function drawChart() {
   }
   if(chartIndex>=0 && chartRows[chartIndex]){
     const r=chartRows[chartIndex],x=X(chartIndex);
-    ctx.strokeStyle="#9E3E14";ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,pad.t+h);ctx.stroke();ctx.setLineDash([]);
-    for(const [key,color] of [["actual","#3D5242"],["expected","#9E3E14"]]){
+    ctx.strokeStyle="#a65a37";ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,pad.t+h);ctx.stroke();ctx.setLineDash([]);
+    for(const [key,color] of [["actual","#173631"],["expected","#a65a37"]]){
       if(!present(r[key]))continue;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,Y(r[key]),4,0,Math.PI*2);ctx.fill();
     }
   }
@@ -266,9 +508,10 @@ function renderComparison(res) {
   $("#chart-tooltip").hidden=true;
   $("#chart-empty").hidden=chartRows.length>0;
   $("#chart-content").hidden=!chartRows.length;
+  $("#historical-chart").hidden=!chartRows.length;
   if(!chartRows.length) {
     const empty=$("#chart-empty");
-    empty.replaceChildren(make("span","⌁"),make("strong","No predictions to compare yet"),make("p","Try another mandi or forecast horizon."));
+    empty.replaceChildren(make("strong","No predictions to compare yet"),make("p","Try another mandi or forecast horizon."));
   }
   const stats=$("#forecast-stats");stats.replaceChildren();
   for(const [label,value] of [["Predictions checked",number(s.checked)],["Mean absolute error",rupee(s.mae)+"/kg"],["MAPE",present(s.mape_percent)?number(s.mape_percent)+"%":"—"]]){
@@ -277,63 +520,313 @@ function renderComparison(res) {
   $("#summary").textContent=s.checked
     ? "Actual prices were within the prediction range " + number(s.in_range_percent) + "% of the time. Historical comparison; not a guarantee of future performance."
     : "No predictions can be checked yet.";
-  table("#comparison", [["Date",r=>r.target_date],["Predicted (₹/kg)",r=>rupee(r.expected)],["Range (₹/kg)",r=>rupee(r.low)+"–"+rupee(r.high)],["Actual (₹/kg)",r=>rupee(r.actual)],["Error (₹/kg)",r=>number(r.error)]], rows, "No comparison data.");
+  const recent=rows.slice().sort((a,b)=>String(b.target_date).localeCompare(String(a.target_date)));
+  table("#comparison", [["Date",r=>bulletinPriceDate(r.target_date)],["Actual (₹/kg)",r=>rupee(r.actual)],["Predicted (₹/kg)",r=>rupee(r.expected)],["Range (₹/kg)",r=>rupee(r.low)+"–"+rupee(r.high)],["Error (₹/kg)",r=>rupee(r.error)]], recent, "No comparison data.");
+  $("#comparison").classList.remove("show-all");
+  $("#show-comparison").hidden=recent.length<=5;
+  $("#show-comparison").textContent="Show all "+recent.length+" comparison rows";
+  $("#show-comparison").setAttribute("aria-expanded","false");
   if(chartRows.length) requestAnimationFrame(drawChart);
 }
 
 async function dashboard(){
   if(location.hash==="#forecast-section"){location.replace("forecast.html");return;}
   if(location.hash==="#sales-section"){location.replace("sales.html");return;}
-  const [me,mandis,vehicles,villages]=await Promise.all([api("/me"),api("/mandis"),api("/vehicles"),api("/villages")]);
-  setUser(me);
-  const names=Object.fromEntries(mandis.map(m=>[m.mandi_id,m.name]));
-  fill($("select[name=village_id]"),villages,"village_id",v=>v.name);
-  fill($("select[name=vehicle_type]"),vehicles,"vehicle_type",v=>v.vehicle_type);
-  onSubmit("#recommend",async data=>{
-    const res=await api("/recommend","POST",{village_id:data.village_id,vehicle_type:data.vehicle_type,quantity_kg:Number(data.quantity_kg)});
-    renderRecommend(res,names);
+  setBulletinDate();
+  const submit = $("#calculate-button"), form = $("#recommend");
+  $("#retry-setup").onclick = () => location.reload();
+  const summary=$("#harvest-summary");
+  if(summary)summary.onclick=()=>harvestCollapse($(".harvest-strip").dataset.collapsed!=="true");
+  api("/dashboard").then(d => {
+    $("#metric-sales").textContent = number(d.total_sales);
+    $("#metric-quantity").textContent = number(d.total_quantity_kg);
+    $("#metric-revenue").textContent = rupee(d.total_net_amount);
+    $("#totals").textContent = "Sales: "+number(d.total_sales)+", quantity: "+number(d.total_quantity_kg)+" kg, money received: "+rupee(d.total_net_amount);
+  }).catch(() => {
+    $("#sales-status").textContent = "Could not load recorded sales totals. Open the sales ledger to retry.";
+    $("#sales-status").hidden = false;
   });
-  const d=await api("/dashboard");
-  $("#metric-sales").textContent=number(d.total_sales);
-  $("#metric-quantity").textContent=number(d.total_quantity_kg);
-  $("#metric-revenue").textContent=rupee(d.total_net_amount);
-  $("#totals").textContent="Sales: "+number(d.total_sales)+", quantity: "+number(d.total_quantity_kg)+" kg, money received: "+rupee(d.total_net_amount);
+  try {
+    const [me,mandis,vehicles,villages] = await Promise.all([api("/me"),api("/mandis"),api("/vehicles"),api("/villages")]);
+    setUser(me);
+    $("#greeting").textContent = "Namaskar, " + (String(me.name || "farmer").trim().split(/\s+/)[0]) + ".";
+    $("#account-location").textContent = [me.district, me.state].filter(Boolean).join(" · ");
+    $("#mobile-avatar").textContent = initials(me.name);
+    const names = Object.fromEntries(mandis.map(m => [m.mandi_id,m.name]));
+    api("/sales").then(sales=>{
+      const list=$("#recent-sales");
+      if(!list)return;
+      const recent=(Array.isArray(sales)?sales:[]).slice().sort((a,b)=>String(b.sale_date).localeCompare(String(a.sale_date))).slice(0,3);
+      list.replaceChildren();
+      if(!recent.length){list.append(make("li","No recorded sales yet."));return;}
+      for(const sale of recent){
+        const row=make("li"), info=make("div");
+        info.append(make("strong",names[sale.mandi_id]||sale.mandi_id),make("p",number(sale.quantity_kg)+" kg · "+bulletinPriceDate(sale.sale_date)));
+        row.append(info,make("strong",rupee(sale.net_amount),"recent-net"));list.append(row);
+      }
+    }).catch(()=>{const list=$("#recent-sales");if(list)list.replaceChildren(make("li","Recent sales could not be loaded. Open Sales to retry."));});
+    const vehicleMap = Object.fromEntries(vehicles.map(v => [v.vehicle_type,v]));
+    const villageSelect = form.elements.village_id, vehicleSelect = form.elements.vehicle_type;
+    fill(villageSelect,villages,"village_id",v=>v.name);
+    fill(vehicleSelect,vehicles,"vehicle_type",v=>vehicleName(v.vehicle_type));
+    $("#available-count").textContent = number(mandis.length) + " markets";
+    $("#lot-description").textContent = number(mandis.length) + " supported markets";
+    const entries = mandis.map(m => {
+      const item = make("li");
+      item.append(make("strong", m.name || m.mandi_id), make("span", m.latest_price_date ? "Price: " + bulletinPriceDate(m.latest_price_date) : "No price date"));
+      return item;
+    });
+    $("#market-list").replaceChildren(...(entries.length ? entries : [make("li", "No markets are currently available.")]));
+    if (!villages.length || !vehicles.length || !mandis.length) {
+      $("#setup-error-text").textContent = "No supported village, vehicle or market data is available yet.";
+      $("#setup-error").hidden = false;
+      return;
+    }
+    let revision = 0, busy = false;
+    form.addEventListener("input", () => {
+      revision++;
+      if (!$("#recommendation-content").hidden) {
+        resetBulletinResult();
+        $("#lot-description").textContent = number(mandis.length) + " supported markets";
+        if (!busy) submit.textContent = "Show where to sell";
+      }
+    });
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (busy || !form.reportValidity()) return;
+      const data = formData(form);
+      const currentRevision = revision;
+      const quantity = Number(data.quantity_kg);
+      const harvest = { quantity, vehicle: vehicleMap[data.vehicle_type], villageLabel: villageSelect.selectedOptions[0]?.textContent || data.village_id, vehicleLabel: vehicleSelect.selectedOptions[0]?.textContent || vehicleName(data.vehicle_type) };
+      busy = true;
+      submit.disabled = true;
+      submit.textContent = "Comparing…"; fieldBusy(submit, true);
+      show("");
+      try {
+        const res = await api("/recommend","POST",{village_id:data.village_id,vehicle_type:data.vehicle_type,quantity_kg:quantity});
+        if (currentRevision === revision) renderRecommend(res,names,harvest);
+      } catch (err) {
+        if (currentRevision === revision) {
+          resetBulletinResult();
+          $("#lot-description").textContent = number(mandis.length) + " supported markets";
+          show(err.message);
+        }
+      } finally {
+        busy = false;
+        fieldBusy(submit, false);
+        submit.disabled = false;
+        submit.textContent = $("#recommendation-content").hidden ? "Show where to sell" : "Update comparison";
+      }
+    });
+    submit.disabled = false;
+  } catch (err) {
+    $("#setup-error-text").textContent = err.message;
+    $("#setup-error").hidden = false;
+    $("#market-list").replaceChildren(make("li", "Market details could not be loaded."));
+  }
+}
+let priceHistory = [], priceForecast = null;
+function endpointDate(iso, days) {
+  const date = new Date(iso + "T00:00:00Z");
+  if (!Number.isFinite(date.getTime())) return null;
+  date.setUTCDate(date.getUTCDate() + Number(days));
+  return date.toISOString().slice(0, 10);
+}
+function drawPricePlot() {
+  const plot = $("#price-plot");
+  if (!plot || !priceHistory.length && !priceForecast) return;
+  const w = Math.max(265, plot.clientWidth || 600), h = Math.max(190, plot.clientHeight || 240);
+  const pad = {l:42,r:25,t:22,b:34}, chartW=w-pad.l-pad.r, chartH=h-pad.t-pad.b;
+  const dates=priceHistory.map(row=>Date.parse(row.date));
+  const forecastDate=priceForecast ? Date.parse(endpointDate(priceForecast.as_of,priceForecast.horizon_days)) : null;
+  if(present(forecastDate))dates.push(forecastDate);
+  const values=priceHistory.map(row=>Number(row.price_per_kg));
+  if(priceForecast)values.push(Number(priceForecast.low),Number(priceForecast.high),Number(priceForecast.expected));
+  const left=Math.min(...dates), right=Math.max(left+86400000,...dates);
+  const vmin=Math.min(...values), vmax=Math.max(...values), spread=Math.max(vmax-vmin,1);
+  const rough=(spread*1.2)/4, power=Math.pow(10,Math.floor(Math.log10(rough)));
+  const step=([1,2,2.5,5,10].find(n=>n*power>=rough)||10)*power;
+  const low=Math.max(0,Math.floor((vmin-spread*.08)/step)*step), high=Math.max(low+step,Math.ceil((vmax+spread*.08)/step)*step);
+  const X=d=>pad.l+(d-left)/(right-left)*chartW;
+  const Y=v=>pad.t+chartH*(1-(v-low)/(high-low));
+  const svg=(tag,attrs,content)=>{
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+    if(content!==undefined)el.textContent=content;
+    plot.append(el);return el;
+  };
+  plot.replaceChildren();plot.setAttribute("viewBox",`0 0 ${w} ${h}`);
+  const last=priceHistory.at(-1);
+  if(priceForecast&&last){
+    const x=X(Date.parse(last.date));
+    svg("rect",{x,y:pad.t,width:Math.max(0,X(forecastDate)-x),height:chartH,fill:"#eae2d0","fill-opacity":.68});
+  }
+  for(let i=0;i<=Math.round((high-low)/step);i++){
+    const val=low+i*step,y=Y(val);
+    svg("line",{x1:pad.l,x2:w-pad.r,y1:y,y2:y,stroke:"#cdc0a6","stroke-width":.8});
+    svg("text",{x:pad.l-7,y:y+4,"text-anchor":"end",fill:"#536156"},number(val));
+  }
+  const ticks=w<470?3:5;
+  for(let i=0;i<ticks;i++){
+    const d=left+(right-left)*i/(ticks-1);
+    if(priceForecast&&i===ticks-1)continue;
+    svg("text",{x:X(d),y:h-12,"text-anchor":i===0?"start":i===ticks-1?"end":"middle",fill:"#536156"},new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(d)));
+  }
+  if(priceHistory.length){
+    const points = priceHistory.map(r=>X(Date.parse(r.date))+","+Y(r.price_per_kg));
+    if (points.length>1) svg("polygon", {points: points.concat([X(Date.parse(last.date))+","+(pad.t+chartH), X(Date.parse(priceHistory[0].date))+","+(pad.t+chartH)]).join(" "), fill:"#718e85","fill-opacity":.12});
+    svg("polyline",{points:points.join(" "),fill:"none",stroke:"#173631","stroke-width":2.4,"stroke-linecap":"round","stroke-linejoin":"round"});
+    for (const r of priceHistory) {
+      const dot=svg("circle",{cx:X(Date.parse(r.date)),cy:Y(r.price_per_kg),r:r===last?4:2.2,fill:"#173631",class:"field-price-point"});
+      const title=document.createElementNS("http://www.w3.org/2000/svg","title");
+      title.textContent=bulletinPriceDate(r.date)+" · "+rupee(r.price_per_kg)+"/kg observed";
+      dot.append(title);
+    }
+  }
+  if(priceForecast){
+    const x=X(forecastDate),y=Y(priceForecast.expected);
+    const last=priceHistory.at(-1);
+    if(last)svg("line",{x1:X(Date.parse(last.date)),y1:Y(last.price_per_kg),x2:x,y2:y,stroke:"#a65a37","stroke-width":1.8,"stroke-dasharray":"5 4"});
+    svg("line",{x1:x,x2:x,y1:Y(priceForecast.high),y2:Y(priceForecast.low),stroke:"#748673","stroke-width":3});
+    for(const v of [priceForecast.high,priceForecast.low])svg("line",{x1:x-5,x2:x+5,y1:Y(v),y2:Y(v),stroke:"#748673","stroke-width":2});
+    const dot=svg("circle",{cx:x,cy:y,r:5,fill:"#a65a37",class:"field-price-point"});
+    const title=document.createElementNS("http://www.w3.org/2000/svg","title");
+    title.textContent=bulletinPriceDate(endpointDate(priceForecast.as_of,priceForecast.horizon_days))+" · "+rupee(priceForecast.expected)+"/kg expected; range "+rupee(priceForecast.low)+" – "+rupee(priceForecast.high);
+    dot.append(title);
+    svg("text",{x:x-5,y:h-12,"text-anchor":"end",fill:"#a65a37"},bulletinDate(endpointDate(priceForecast.as_of,priceForecast.horizon_days),true));
+  }
+}
+function renderCurrent(history, forecast, error, historyError="") {
+  priceHistory=(Array.isArray(history)?history:[]).filter(r=>present(r.price_per_kg)&&Number.isFinite(Date.parse(r.date))).sort((a,b)=>a.date.localeCompare(b.date));
+  priceForecast=forecast&&forecast.as_of&&[forecast.expected,forecast.low,forecast.high].every(present)&&endpointDate(forecast.as_of,forecast.horizon_days)?forecast:null;
+  const last=priceHistory.at(-1), target=priceForecast?endpointDate(priceForecast.as_of,priceForecast.horizon_days):null;
+  $("#observed-price").textContent=last?rupee(last.price_per_kg)+"/kg":"—";
+  $("#observed-date").textContent=last?"Price date: "+bulletinPriceDate(last.date):"No observed prices";
+  $("#expected-label").textContent=priceForecast?priceForecast.horizon_days+"-day predicted price":"Predicted price";
+  $("#expected-price").textContent=priceForecast?rupee(priceForecast.expected)+"/kg":"—";
+  $("#expected-date").textContent=target?"Target: "+bulletinPriceDate(target):"Unavailable";
+  $("#expected-range").textContent=priceForecast?rupee(priceForecast.low)+" – "+rupee(priceForecast.high):"—";
+  const difference=last&&priceForecast?Math.round((Number(priceForecast.expected)-Number(last.price_per_kg))*100)/100:null;
+  $("#expected-change").textContent=present(difference)?(difference>0?"+":"")+rupee(difference)+"/kg vs last observed":"";
+  $("#forecast-date").textContent=priceForecast?"As of "+bulletinPriceDate(priceForecast.as_of):"";
+  $("#current-status").textContent=[historyError?"Price history: "+historyError:"",error?"Forecast unavailable: "+error:priceForecast?"Dashed connector shows the forecast endpoint only, not a daily forecast.":"No forecast available."].filter(Boolean).join(" ");
+  $("#history-plot").hidden=!priceHistory.length&&!priceForecast;
+  $("#price-data").hidden=!priceHistory.length&&!priceForecast;
+  const rows=priceHistory.map(r=>({date:r.date,type:"Observed",price:r.price_per_kg}));
+  if(priceForecast)rows.push({date:target,type:"Forecast endpoint",price:priceForecast.expected,low:priceForecast.low,high:priceForecast.high});
+  table("#history-table",[["Date",r=>bulletinPriceDate(r.date)],["Type",r=>r.type],["₹/kg",r=>rupee(r.price)],["Forecast range",r=>present(r.low)?rupee(r.low)+" – "+rupee(r.high):"—"]],rows,"No price data.");
+  if(rows.length)requestAnimationFrame(()=>{drawPricePlot();fieldReveal($("#history-plot"),"field-chart-reveal");});
+  fieldReveal($("#current-metrics"));
 }
 async function forecastPage(){
   table("#comparison",[["Date",r=>r.target_date],["Predicted",r=>r.expected],["Actual",r=>r.actual]],[],"Select a mandi and compare first.");
   initChart();
+  if("ResizeObserver" in window)new ResizeObserver(drawPricePlot).observe($("#price-plot"));
+  else window.addEventListener("resize",drawPricePlot);
+  $(".historical-chart").addEventListener("toggle",()=>requestAnimationFrame(drawChart));
   const [me,mandis]=await Promise.all([api("/me"),api("/mandis")]);
   setUser(me);
-  fill($("select[name=mandi_id]"),mandis,"mandi_id",m=>m.name);
-  onSubmit("#compare",async data=>{
-    const res=await api(`/compare/${encodeURIComponent(data.mandi_id)}?horizon=${encodeURIComponent(data.horizon)}`);
-    renderComparison(res);
-  });
+  const form=$("#compare"), select=form.elements.mandi_id;
+  $("#show-comparison").onclick=()=>{
+    const expanded=$("#comparison").classList.toggle("show-all");
+    $("#show-comparison").setAttribute("aria-expanded",String(expanded));
+    $("#show-comparison").textContent=expanded?"Show recent 5 rows":"Show all "+$("#comparison").querySelectorAll("tbody tr").length+" comparison rows";
+  };
+  fill(select,mandis,"mandi_id",m=>m.name);
+  const clear=()=>{
+    fieldBusy($(".price-chart-panel"),false);
+    priceHistory=[];priceForecast=null;chartRows=[];
+    $("#history-plot").hidden=true;$("#price-data").hidden=true;$("#chart-content").hidden=true;$("#chart-empty").hidden=false;$("#historical-chart").hidden=true;$("#show-comparison").hidden=true;
+    for(const id of ["#observed-price","#expected-price","#expected-range"])$(id).textContent="—";
+    for(const id of ["#observed-date","#expected-date","#forecast-date","#expected-change"])$(id).textContent="";
+    $("#expected-label").textContent="Predicted price";
+    $("#current-status").textContent="Compare prices for the selected mandi and horizon.";
+    $("#chart-empty").textContent="Choose Compare prices to view historical predictions.";
+    table("#comparison",[["Date",r=>r.target_date],["Predicted",r=>r.expected],["Actual",r=>r.actual]],[],"No comparison yet.");
+  };
+  let revision=0;
+  form.addEventListener("change",()=>{revision++;clear();});
+  async function load(data){
+    if(!data.mandi_id)return;
+    const key=++revision;
+    clear();fieldBusy($(".price-chart-panel"),true);$("#current-status").textContent="Loading price history and forecast…";$("#chart-empty").textContent="Checking historical predictions…";
+    const mandi=encodeURIComponent(data.mandi_id),horizon=encodeURIComponent(data.horizon);
+    const [hist,forecast,comparison]=await Promise.allSettled([
+      api("/prices/"+mandi+"?days=30"),api("/forecast?mandi_id="+mandi+"&horizon="+horizon),api("/compare/"+mandi+"?horizon="+horizon)
+    ]);
+    if(key!==revision)return;
+    fieldBusy($(".price-chart-panel"),false);
+    renderCurrent(hist.status==="fulfilled"?hist.value:[],forecast.status==="fulfilled"?forecast.value:null,forecast.status==="rejected"?forecast.reason.message:"",hist.status==="rejected"?hist.reason.message:"");
+    if(comparison.status==="fulfilled")renderComparison(comparison.value);
+    else{$("#chart-empty").hidden=false;$("#chart-content").hidden=true;$("#chart-empty").textContent="Historical comparison unavailable: "+comparison.reason.message;}
+  }
+  onSubmit("#compare",load);
+  if(mandis.length){
+    const b=form.querySelector('button[type="submit"]');
+    b.disabled=true;fieldBusy(b,true);try{await load(formData(form));}finally{fieldBusy(b,false);b.disabled=false;}
+  }else{$("#current-status").textContent="No supported mandis are available.";form.querySelector('button[type="submit"]').disabled=true;}
 }
 async function salesPage(){
   table("#sales",[["Date",r=>r.sale_date],["Mandi",r=>r.mandi_id],["Net (₹)",r=>rupee(r.net_amount)]],[],"Loading sales…");
-  table("#by_mandi",[["Mandi",r=>r.mandi_id],["Net (₹)",r=>rupee(r.net_amount)]],[],"Loading sales…");
-  table("#by_buyer",[["Buyer",r=>r.buyer_name],["Net (₹)",r=>rupee(r.net_amount)]],[],"Loading sales…");
+  $("#by-mandi-summary").textContent="Loading sales…";
+  $("#by-buyer-summary").textContent="Loading sales…";
   const [me,mandis]=await Promise.all([api("/me"),api("/mandis")]);
   setUser(me);
   const names=Object.fromEntries(mandis.map(m=>[m.mandi_id,m.name]));
   fill($("select[name=mandi_id]"),mandis,"mandi_id",m=>m.name);
+  $("#open-sale").disabled=!mandis.length;
   $("#open-sale").onclick=()=>{$("#sale-message").textContent="";$("#sale-dialog").showModal();};
   $("#close-sale").onclick=()=>$("#sale-dialog").close();
+  const deleteSale=async id=>{
+    if(!confirm("Delete this sale record?"))return;
+    try{await api("/sales/"+encodeURIComponent(id),"DELETE");await refresh();show("Sale deleted.","success");}catch(e){show(e.message);}
+  };
+  function renderMobileSales(sales){
+    const list=$("#mobile-sales");list.replaceChildren();
+    if(!sales.length){list.append(make("li","No sales recorded yet.","bulletin-muted"));return;}
+    for(const r of sales){
+      const li=make("li"), top=make("div",undefined,"mobile-sale-top");
+      top.append(make("strong",names[r.mandi_id]||r.mandi_id),make("strong",rupee(r.net_amount)));
+      const meta=make("p",bulletinPriceDate(r.sale_date)+" · "+r.buyer_name+" · "+number(r.quantity_kg)+" kg @ "+rupee(r.price_per_kg)+"/kg","bulletin-muted");
+      const details=make("details"), summary=make("summary","Receipt details");
+      details.append(summary,make("p","Expenses: "+rupee(r.expenses)+" · Mandi price: "+(present(r.market_price)?rupee(r.market_price)+"/kg":"Unavailable"),"bulletin-muted"));
+      if(r.notes)details.append(make("p",r.notes,"bulletin-muted"));
+      const b=make("button","Delete sale");b.type="button";b.onclick=()=>deleteSale(r.id);
+      details.append(b);li.append(top,meta,details);list.append(li);
+    }
+  }
+  function renderGroups(id,groups,groupName){
+    const root=$(id);root.replaceChildren();
+    if(!groups?.length){root.append(make("p","No sales recorded yet.","bulletin-muted"));return;}
+    for(const group of groups){
+      const row=make("div",undefined,"sales-group-row"),info=make("div");
+      info.append(make("strong",groupName(group)),make("small",number(group.sales)+" sale"+(Number(group.sales)===1?"":"s")+" · "+number(group.quantity_kg)+" kg"));
+      row.append(info,make("strong",rupee(group.net_amount),"group-money"));root.append(row);
+    }
+  }
   async function refresh(){
     const [d,sales]=await Promise.all([api("/dashboard"),api("/sales")]);
     $("#metric-sales").textContent=number(d.total_sales);
     $("#metric-quantity").textContent=number(d.total_quantity_kg);
     $("#metric-revenue").textContent=rupee(d.total_net_amount);
+    $("#metric-gross").textContent=rupee(sales.reduce((sum,r)=>sum+Number(r.quantity_kg)*Number(r.price_per_kg),0));
+    $("#metric-expenses").textContent=costText(sales.reduce((sum,r)=>sum+Number(r.expenses),0));
     $("#totals").textContent="Sales: "+number(d.total_sales)+", quantity: "+number(d.total_quantity_kg)+" kg, money received: "+rupee(d.total_net_amount);
-    table("#sales",[["Date",r=>r.sale_date],["Mandi",r=>names[r.mandi_id]||r.mandi_id],["Buyer",r=>r.buyer_name],["Qty (kg)",r=>number(r.quantity_kg)],["Sale price (₹/kg)",r=>rupee(r.price_per_kg)],["Mandi price (₹/kg)",r=>rupee(r.market_price)],["Net (₹)",r=>rupee(r.net_amount)],["Notes",r=>r.notes],["Action",r=>{
+    table("#sales",[["Mandi / sale date",r=>{
+      const block=make("div",undefined,"receipt-name");block.append(make("strong",names[r.mandi_id]||r.mandi_id),make("small",bulletinPriceDate(r.sale_date)));return block;
+    }],["Buyer",r=>r.buyer_name],["Qty (kg)",r=>number(r.quantity_kg)],["Sale price / kg",r=>{
+      const block=make("div",undefined,"receipt-price");block.append(make("strong",rupee(r.price_per_kg)),make("small","Mandi rate: "+(present(r.market_price)?rupee(r.market_price):"—")));return block;
+    }],["Expenses",r=>rupee(r.expenses)],["Net received",r=>make("strong",rupee(r.net_amount),"receipt-net")],["Notes / action",r=>{
       const b=make("button","Delete");b.type="button";
-      b.onclick=async()=>{if(!confirm("Delete this sale record?"))return;try{await api("/sales/"+r.id,"DELETE");await refresh();show("Sale deleted.","success");}catch(e){show(e.message);}};
-      return b;
+      b.onclick=()=>deleteSale(r.id);
+      const wrap=make("div",undefined,"receipt-action");
+      if(r.notes)wrap.append(make("small",r.notes));
+      wrap.append(b);return wrap;
     }]],sales,"No sales recorded yet.");
-    const totals=[["Sales",r=>number(r.sales)],["Qty (kg)",r=>number(r.quantity_kg)],["Net (₹)",r=>rupee(r.net_amount)]];
-    table("#by_mandi",[["Mandi",r=>names[r.mandi_id]||r.mandi_id],...totals],d.by_mandi,"No sales recorded yet.");
-    table("#by_buyer",[["Buyer",r=>r.buyer_name],...totals],d.by_buyer,"No sales recorded yet.");
+    renderMobileSales(sales);
+    renderGroups("#by-mandi-summary",d.by_mandi,r=>names[r.mandi_id]||r.mandi_id);
+    renderGroups("#by-buyer-summary",d.by_buyer,r=>r.buyer_name);
+    fieldReveal($(".sale-statement"));
   }
   onSubmit("#sale",async(data,form)=>{
     for(const k of ["quantity_kg","price_per_kg","expenses"])data[k]=Number(data[k]);
@@ -346,16 +839,27 @@ async function loadingPage(){
   const retry=$("#loading-retry"), status=$("#loading-status");
   const enter=async()=>{
     retry.hidden=true;
+    $("#session-recovery").hidden=true;$("#session-progress").hidden=false;
     status.textContent="Checking your session…";
     try{
-      await Promise.all([api("/me"),new Promise(r=>setTimeout(r,500))]);
+      await api("/me");
       location.replace("dashboard.html");
     }catch(e){
       status.textContent=e.message;
-      retry.hidden=false;
+      $("#session-progress").hidden=true;$("#session-recovery").hidden=false;retry.hidden=false;
     }
   };
   retry.onclick=enter;
+  if(new URLSearchParams(location.search).get("preview")==="1"){
+    status.textContent="Checking your session…";
+    try{
+      await api("/me");
+      $("#session-progress").hidden=true;
+      status.textContent="Loading screen preview";
+      const link=make("a","Return to dashboard","loading-preview-link");link.href="dashboard.html";status.after(link);
+    }catch(e){status.textContent=e.message;$("#session-progress").hidden=true;$("#session-recovery").hidden=false;retry.hidden=false;}
+    return;
+  }
   await enter();
 }
 
@@ -366,73 +870,168 @@ async function profile(){
   setUser(me);
   for(const k of ["name","phone","email","state","district","address","pincode"])form.elements[k].value=me[k]??"";
   onSubmit("#profile",async data=>{
-    await api("/me","PUT",data);setUser({...me,...data});show("Profile changes saved.","success");
+    const updated=await api("/me","PUT",data);setUser(updated);show("Profile changes saved.","success");
   });
-  $("#delete").onclick=async()=>{
-    if(!confirm("This removes your account and all records. Continue?"))return;
-    try{await api("/me","DELETE");sessionStorage.removeItem("token");location.href="signup.html";}catch(e){show(e.message);}
+  form.querySelector('button[type="submit"]').disabled=false;
+  $("#delete").disabled=false;
+  const dialog=$("#delete-dialog"),confirmButton=$("#confirm-delete"),cancel=$("#cancel-delete");
+  $("#delete").onclick=()=>{$("#delete-status").textContent="";dialog.showModal();};
+  cancel.onclick=()=>dialog.close();
+  dialog.addEventListener("cancel",e=>{if(confirmButton.disabled)e.preventDefault();});
+  confirmButton.onclick=async()=>{
+    confirmButton.disabled=true;cancel.disabled=true;$("#delete-status").textContent="";
+    try{await api("/me","DELETE");sessionStorage.removeItem("token");location.href="signup.html";}catch(e){$("#delete-status").textContent=e.message;confirmButton.disabled=false;cancel.disabled=false;}
   };
 }
 
+function rankResultView(response) {
+  const rows=(Array.isArray(response?.results)?response.results:[]).filter(r=>r.market_id && present(r.net_amount))
+    .slice().sort((a,b)=>Number(!!a.stale)-Number(!!b.stale)||Number(b.net_amount)-Number(a.net_amount));
+  const fresh=rows.filter(r=>!r.stale), best=fresh[0]||null;
+  return {rows,fresh,best,rank:new Map(rows.map((r,i)=>[r.market_id,i+1]))};
+}
 async function mandiPage(){
-  const [me,states]=await Promise.all([api("/me"),api("/market-states")]);
-  setUser(me);
-  const state=$("select[name=state]");
-  state.replaceChildren(...states.map(s=>new Option(s,s)));
-  if(states.includes(me.state))state.value=me.state;
-  let all=[],km={},loadKey=0;
-  const distanceText=id=>km[id]?number(km[id].km)+(km[id].approximate?" (approx.)":""):"—";
-  const costs={};
+  const form=$("#best"),state=form.elements.state,quantity=form.elements.quantity_kg;
+  const buttons=[$("#calculate-rank"),$("#calculate-rank-bottom")],tableEl=$("#mandis"),district=$("#district");
+  const costs=Object.create(null);
+  let all=[],km={},loadKey=0,revision=0,busy=false,ready=false,view=null;
+  const distanceText=id=>km[id]&&present(km[id].km)?number(km[id].km)+" km"+(km[id].approximate?" · approx.":""):"—";
+  const setButtons=()=>buttons.forEach(b=>{b.disabled=busy||!ready||!all.length;fieldBusy(b,busy);b.textContent=busy?"Calculating…":view?"Recalculate ranking":"Calculate ranking";});
+  function cell(row,cls,label,value){
+    const td=row.insertCell();td.className=cls;td.dataset.label=label;
+    if(value instanceof Node)td.append(value);else td.textContent=value??"—";
+    return td;
+  }
+  const column=(value,meta,cls)=>{
+    const el=make("div",undefined,"rank-cell-stack");
+    el.append(make("strong",value));
+    if(meta)el.append(make("small",meta,cls));
+    return el;
+  };
+  function clearResult(){
+    revision++;
+    const had=!!view;
+    view=null;
+    $("#ranked-panel").hidden=true;setButtons();
+    if(!had)return;
+    $("#rank-instruction").textContent="Inputs changed. Calculate again to update the ranking.";
+    tableEl.querySelectorAll("tbody tr[data-market]").forEach(tr=>{
+      tr.classList.remove("rank-best","ranked-row");
+      tr.querySelector(".rank-pos").textContent="—";
+      tr.querySelector(".rank-gross").textContent="—";
+      tr.querySelector(".rank-total").textContent="—";
+      tr.querySelector(".rank-net-cell").replaceChildren(make("strong","—"),make("small","Recalculate"));
+    });
+  }
   function draw(){
-    const text=$("#district").value.trim().toLowerCase();
-    const rows=all.filter(m=>String(m.district||"").toLowerCase().includes(text));
-    table("#mandis",[["Mandi",m=>m.market],["District",m=>m.district],["Road km",m=>distanceText(m.market_id)],["Price (₹/kg)",m=>rupee(m.price_per_kg)],["Price date",m=>(m.price_date||"—")+(m.stale?" (old)":"")],["Your transport (₹/quintal)",m=>{
-      const inp=document.createElement("input");
-      inp.type="number";inp.min="0";inp.step="any";inp.placeholder="Enter cost";
-      inp.setAttribute("aria-label","Transport cost in rupees per quintal for "+m.market);
-      inp.value=costs[m.market_id]??"";
-      inp.oninput=()=>{costs[m.market_id]=inp.value;};
-      return inp;
-    }]],rows,"No mandis match your selection.");
+    const query=district.value.trim().toLowerCase(),ranks=view?.rank;
+    const resultMap=new Map(view?.rows.map(r=>[r.market_id,r])||[]);
+    // All results retain the server's fresh-first ordering. Unentered markets follow.
+    const list=all.filter(m=>String(m.district||"").toLowerCase().includes(query)).slice();
+    if(view)list.sort((a,b)=>(ranks.get(a.market_id)??1e9)-(ranks.get(b.market_id)??1e9));
+    $("#count").textContent=list.length+" of "+all.length+" markets"+(all.some(m=>m.is_sample)?" · Synthetic sample data":"");
+    tableEl.replaceChildren();
+    const headers=[["#","rank-pos"],["Mandi","rank-market"],["Road distance","rank-distance"],["Observed ₹/kg","rank-price"],["Freight ₹/q","rank-freight"],["Gross sale","rank-gross"],["Freight total","rank-total"],["Net after freight","rank-net-cell"]];
+    const head=tableEl.createTHead().insertRow();
+    for(const [label,cls] of headers){const th=make("th",label,cls);th.scope="col";head.append(th);}
+    const tbody=tableEl.createTBody();
+    if(!list.length){const tr=tbody.insertRow();const td=tr.insertCell();td.colSpan=headers.length;td.className="table-empty";td.textContent=ready?"No markets match this selection.":"Loading market prices…";return;}
+    for(const m of list){
+      const r=resultMap.get(m.market_id),current=r||m,tr=tbody.insertRow();
+      tr.dataset.market=m.market_id;
+      if(r)tr.classList.add("ranked-row");
+      if(r && view.best?.market_id===m.market_id && Number(r.net_amount)>0)tr.classList.add("rank-best");
+      if(current.stale)tr.classList.add("rank-stale");
+      cell(tr,"rank-pos","Rank",r?String(ranks.get(m.market_id)).padStart(2,"0"):"—");
+      cell(tr,"rank-market","Mandi",column(current.market,current.district));
+      cell(tr,"rank-distance","Distance",distanceText(m.market_id));
+      cell(tr,"rank-price","Observed / kg",column(rupee(current.price_per_kg),bulletinPriceDate(current.price_date)+(current.stale?" · Stale":""),current.stale?"rank-old":""));
+      const input=document.createElement("input");
+      input.type="number";input.id="freight-"+m.market_id;input.min="0";input.max="100000";input.step="any";input.inputMode="decimal";input.placeholder="Enter rate";
+      input.setAttribute("aria-label","Transport rupees per quintal for "+current.market);input.value=costs[m.market_id]??"";
+      input.oninput=()=>{costs[m.market_id]=input.value;clearResult();};
+      cell(tr,"rank-freight","Freight ₹/quintal",input);
+      cell(tr,"rank-gross","Gross",r?rupee(r.sale_amount):"—");
+      cell(tr,"rank-total","Freight total",r?rupee(r.transport_cost):"—");
+      let diff="Not calculated";
+      if(r){
+        if(r.stale)diff="Stale price";
+        else if(view.best?.market_id===r.market_id)diff=Number(r.net_amount)>0?"Best fresh":"Highest fresh";
+        else if(view.best)diff=rupee(Number(r.net_amount)-Number(view.best.net_amount))+" vs best";
+        else diff="No fresh comparison";
+      }
+      const td=cell(tr,"rank-net-cell","Net after freight",make("strong",r?rupee(r.net_amount):"—"));
+      td.append(make("small",diff));
+    }
   }
   async function load(){
-    const id=++loadKey,chosen=state.value;
-    $("#ranked-panel").hidden=true; $("#ranked").replaceChildren(); $("#result").textContent="";
-    $("#from").textContent="";$("#count").textContent="Loading markets…";
+    const key=++loadKey,chosen=state.value;ready=false;clearResult();all=[];km={};
     for(const k of Object.keys(costs))delete costs[k];
-    const markets=chosen?await api("/state-mandis?state="+encodeURIComponent(chosen)):[];
-    if(id!==loadKey)return;
-    all=markets;km={};draw();
-    $("#count").textContent=all.length+" mandis with onion prices"+(all.some(m=>m.is_sample)?" · FAKE sample data":"");
+    $("#from").textContent="";$("#rank-instruction").textContent="Enter transport in ₹ per quintal for markets you want to rank.";
+    draw();
+    try{
+      const rows=chosen?await api("/state-mandis?state="+encodeURIComponent(chosen)):[];
+      if(key!==loadKey)return;
+      all=Array.isArray(rows)?rows:[];ready=true;draw();setButtons();
+    }catch(e){if(key===loadKey){ready=true;draw();setButtons();show(e.message);}return;}
     if(!all.length)return;
-    $("#from").textContent="Finding distances…";
+    $("#from").textContent="Checking road distances…";
     try{
       const res=await api("/mandi-distances?state="+encodeURIComponent(chosen));
-      if(id!==loadKey)return;
-      km=res.distances||{};$("#from").textContent=res.message||"";
-      all.sort((a,b)=>(km[a.market_id]?.km??1e9)-(km[b.market_id]?.km??1e9));draw();
-    }catch(e){if(id===loadKey)$("#from").textContent=e.message;}
+      if(key!==loadKey)return;
+      km=res.distances||{};
+      const msg=String(res.message||"");
+      $("#from").textContent=(res.configured===false||msg.includes("ORS_API_KEY"))
+        ? "Road distances are currently unavailable. Enter your transport rates manually."
+        : msg.includes("address")||msg.includes("Profile")||msg.includes("Road distances from")?msg:"";
+      tableEl.querySelectorAll("tbody tr[data-market]").forEach(tr=>{tr.querySelector(".rank-distance").textContent=distanceText(tr.dataset.market);});
+    }catch(e){if(key===loadKey)$("#from").textContent="Road distances could not be loaded. Manual rates are still available.";}
   }
-  if(me.state&&!states.includes(me.state))show("No price data yet for "+me.state,"info");
-  state.onchange=()=>load().catch(e=>show(e.message));
-  $("#district").oninput=draw;
-  onSubmit("#best",async data=>{
-    const entered=Object.entries(costs).filter(([,v])=>v!=="");
-    if(!entered.length)throw new Error("Enter a transport cost for at least one mandi.");
-    if(entered.some(([,v])=>!present(v)||Number(v)<0))throw new Error("Transport costs must be non-negative numbers.");
-    const chosen=state.value;
-    const res=await api("/best-mandi","POST",{state:chosen,quantity_kg:Number(data.quantity_kg),costs:Object.fromEntries(entered.map(([k,v])=>[k,Number(v)]))});
-    if(state.value!==chosen)return;
-    $("#ranked-panel").hidden=false;$("#result").textContent=res.message||"";
-    const results=res.results||[],cards=$("#best-cards");cards.replaceChildren();
-    results.slice(0,3).forEach((r,i)=>{
-      const card=make("article",undefined,"market-card");
-      card.append(make("small","#"+(i+1)+" · "+r.market),make("strong",rupee(r.net_amount)),make("p","Estimated net receipt"),make("p","Transport: "+rupee(r.transport_cost)+(r.stale?" · Old price":"")));
-      cards.append(card);
-    });
-    table("#ranked",[["Mandi",r=>r.market],["Road km",r=>distanceText(r.market_id)],["Sale (₹)",r=>rupee(r.sale_amount)],["Transport (₹)",r=>rupee(r.transport_cost)],["Net amount (₹)",r=>rupee(r.net_amount)],["Note",r=>r.stale?"Old price":"—"]],results,"No eligible results.");
-    $("#ranked-panel").scrollIntoView({behavior:"smooth",block:"start"});
+  state.onchange=()=>load();
+  district.oninput=draw;
+  quantity.oninput=clearResult;
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(busy||!ready||!form.reportValidity())return;
+    const validMarkets=new Set(all.map(m=>m.market_id));
+    const entered=Object.entries(costs).filter(([k,v])=>validMarkets.has(k)&&v!=="");
+    if(!entered.length){show("Enter a transport rate for at least one mandi.");return;}
+    if(entered.length>200){show("Compare up to 200 mandis at a time.");return;}
+    if(entered.some(([,v])=>!present(v)||Number(v)<0||Number(v)>100000)){show("Transport rates must be between ₹0 and ₹1,00,000 per quintal.");return;}
+    const inputQty=Number(quantity.value);if(!present(inputQty)||inputQty<=0||inputQty>100000){show("Enter a quantity between 0 and 100,000 kg.");return;}
+    const chosen=state.value,key=++revision;busy=true;setButtons();show("");
+    try{
+      const res=await api("/best-mandi","POST",{state:chosen,quantity_kg:inputQty,costs:Object.fromEntries(entered.map(([k,v])=>[k,Number(v)]))});
+      if(key!==revision||state.value!==chosen)return;
+      const before=fieldRowPositions(tableEl);
+      view=rankResultView(res);draw();
+      const best=view.best,positive=best&&Number(best.net_amount)>0,runner=view.fresh[1];
+      $("#ranked-panel").hidden=false;
+      $("#rank-label").textContent=positive?"Highest fresh net":best?"No positive fresh return":"No fresh recommendation";
+      $("#rank-winner").textContent=best?best.market:"Check market prices";
+      $("#rank-context").textContent=number(inputQty)+" kg · "+view.rows.length+" ranked markets"+(view.rows.some(r=>r.is_sample)?" · Synthetic sample data":"");
+      $("#rank-net").textContent=best?rupee(best.net_amount):"—";
+      $("#rank-difference").textContent=best&&runner?rupee(Number(best.net_amount)-Number(runner.net_amount))+" above next fresh mandi":"";
+      $("#result").textContent=!best?"Fresh price data is unavailable. Verify rates before dispatch.":!positive?"Transport equals or exceeds the sale value. Other expenses are not included.":"Commission, loading and other expenses are not deducted.";
+      $("#rank-instruction").textContent="Change any rate or quantity and recalculate to update the comparison.";
+      // Measure after the result summary appears so only the rank reorder, not the new summary height, contributes.
+      const previousFirst=Math.min(...before.values());
+      const firstVisible=tableEl.querySelector("tbody tr[data-market]");
+      if(firstVisible && Number.isFinite(previousFirst)){
+        const shift=firstVisible.getBoundingClientRect().top-previousFirst;
+        for(const [id,pos] of before)before.set(id,pos+shift);
+        fieldReorder(tableEl,before);
+      }
+      fieldReveal($("#ranked-panel"));
+      // Keep the summary and input table in one flow. On mobile, reveal the result after using the bottom button.
+      if(e.submitter===$("#calculate-rank-bottom"))$("#ranked-panel").scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth",block:"start"});
+    }catch(err){if(key===revision)show(err.message);}
+    finally{busy=false;setButtons();}
   });
+  const [me,states]=await Promise.all([api("/me"),api("/market-states")]);setUser(me);
+  state.replaceChildren(...states.map(s=>new Option(s,s)));
+  if(states.includes(me.state))state.value=me.state;
+  if(me.state&&!states.includes(me.state))show("No price data yet for "+me.state,"info");
   await load();
 }
 
@@ -449,6 +1048,7 @@ function bindUI(){
 
 async function start(){
   bindUI();
+  if($("#mobile-date") || $("#bulletin-date"))setBulletinDate();
   if(!["index","signup"].includes(page)&&!token()){location.replace("index.html");return;}
   if($("#logout")){
     $("#logout").onclick=async()=>{try{await api("/auth/logout","POST");}catch{}sessionStorage.removeItem("token");location.href="index.html";};
