@@ -46,6 +46,7 @@ def test_security(client, monkeypatch):
     assert "access-control-allow-origin" not in bad.headers
     monkeypatch.setattr(config, "RATE_LIMIT_PER_MINUTE", 1)
     assert client.get("/health").status_code == 429
+    assert client.get("/app/app.js").status_code == 200
 
 
 def test_backtest_runs(client):

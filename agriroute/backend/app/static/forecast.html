@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="bulletin.css">
 <link rel="stylesheet" href="harvest-route.css">
 <link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="advisor.css">
 <script defer src="app.js"></script>
 </head>
 <body class="bulletin-page bulletin-inner-page" data-page="forecast">
@@ -25,7 +26,7 @@
         <a href="forecast.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V4m0 15h18M6 15l5-6 4 3 5-7"/></svg><span>Outlook</span></a>
         <a href="sales.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8m-8 4h5"/></svg><span>Sales</span></a>
       </nav>
-      <div class="publication-note"><span class="bulletin-label">Research focus</span><p>Onion · ₹/kg modal price.</p></div>
+      <div class="publication-note"><span class="bulletin-label">Research focus</span><p>Modal prices · ₹/kg</p></div>
     </div>
     <a class="bulletin-account" href="profile.html" aria-label="My profile">
       <span class="bulletin-avatar" id="avatar">AR</span>
@@ -42,10 +43,10 @@
   </header>
 
 <main class="bulletin-main" id="main-content">
-<header class="bulletin-masthead inner-masthead"><div><h1>Price analysis &amp; forecast</h1><p>Observed onion prices, estimated selling windows and historical model evaluation.</p></div><time id="bulletin-date"></time></header>
-<section class="price-controls"><form id="compare" class="price-control-form">
+<header class="bulletin-masthead inner-masthead"><div><h1>Price analysis &amp; forecast</h1><p>Observed crop prices, estimated selling windows and historical model evaluation.</p></div><time id="bulletin-date"></time></header>
+<label class="feed-picker">Crop and state<select id="forecast-feed"></select></label><section class="price-controls"><form id="compare" class="price-control-form">
 <label>Mandi<select name="mandi_id" required></select></label>
-<fieldset class="horizon-pick"><legend>Forecast horizon</legend><div><label><input type="radio" name="horizon" value="1">1 day</label><label><input type="radio" name="horizon" value="7" checked>7 days</label></div></fieldset>
+<fieldset class="horizon-pick"><legend>Forecast horizon</legend><div><label><input type="radio" name="horizon" value="14">14 days</label><label><input type="radio" name="horizon" value="7" checked>7 days</label></div></fieldset>
 <button class="bulletin-primary" type="submit">Compare prices</button>
 </form></section>
 <section class="price-report" id="current-outlook">

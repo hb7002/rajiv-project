@@ -1,6 +1,7 @@
 import io
 import json
-import subprocess
+import httpx
+import re
 
 from app import config
 from app.services import markets
@@ -41,12 +42,39 @@ def test_distances(client, monkeypatch):
 def test_email_otp(client, monkeypatch):
     sent = []
     monkeypatch.setattr(config, "OTP_MODE", "email")
-    monkeypatch.setattr(subprocess, "run", lambda *a, **k: sent.append(json.loads(k["input"])))
+    monkeypatch.setattr(config, "BREVO_API_KEY", "dummy")
+    monkeypatch.setattr(config, "BREVO_SENDER_EMAIL", "sender@example.com")
+
+    def deliver(url, **kwargs):
+        assert url == "https://api.brevo.com/v3/smtp/email"
+        assert kwargs["headers"]["api-key"] == "dummy"
+        assert kwargs["json"]["sender"]["email"] == "sender@example.com"
+        sent.append(kwargs["json"])
+        return httpx.Response(201, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", deliver)
     phone = {"phone": USER["phone"]}
     assert client.post("/auth/otp/request", json=phone).status_code == 422  # no email
     r = client.post("/auth/otp/request", json={**phone, "email": "r@example.com"})
-    assert "test_otp" not in r.json() and sent[0]["to"] == "r@example.com"
-    body = {**USER, "otp": sent[0]["code"], "email": "other@example.com"}
+    assert r.status_code == 200 and "test_otp" not in r.json()
+    assert sent[0]["to"] == [{"email": "r@example.com"}]
+    code = re.search(r"[0-9]{6}", sent[0]["textContent"]).group()
+    body = {**USER, "otp": code, "email": "other@example.com"}
     assert client.post("/auth/signup", json=body).status_code == 400
     body["email"] = "r@example.com"
     assert client.post("/auth/signup", json=body).status_code == 201
+
+
+def test_brevo_errors(client, monkeypatch):
+    monkeypatch.setattr(config, "OTP_MODE", "email")
+    monkeypatch.setattr(config, "BREVO_API_KEY", "")
+    monkeypatch.setattr(config, "BREVO_SENDER_EMAIL", "sender@example.com")
+    body = {"phone": USER["phone"], "email": "r@example.com"}
+    assert client.post("/auth/otp/request", json=body).status_code == 503
+    monkeypatch.setattr(config, "BREVO_API_KEY", "dummy")
+    monkeypatch.setattr("app.otp.secrets.randbelow", lambda n: 123456)
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: httpx.Response(
+        401, request=httpx.Request("POST", url), text="private provider details"))
+    response = client.post("/auth/otp/request", json=body)
+    assert response.status_code == 502 and "private" not in response.text
+    assert client.post("/auth/signup", json={**USER, **body, "otp": "123456"}).status_code == 400

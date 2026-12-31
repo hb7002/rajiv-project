@@ -27,7 +27,7 @@ def prices(mandi_id: str = Path(pattern=ID_PATTERN), days: int = Query(90, ge=1,
 @router.get("/forecast")
 def get_forecast(
     mandi_id: str = Query(pattern=ID_PATTERN),
-    horizon: Literal["1", "7"] = "7",
+    horizon: Literal["1", "7", "14"] = "7",
     as_of: Optional[date] = None,
 ):
     _known(mandi_id)

@@ -26,6 +26,8 @@ def sample_records() -> list[dict]:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--sample", action="store_true")
+    ap.add_argument("--crop", choices=markets.CROPS, action="append")
+    ap.add_argument("--all", action="store_true", help="Fetch every supported crop")
     args = ap.parse_args()
     db.init()
     if args.sample:
@@ -33,8 +35,16 @@ if __name__ == "__main__":
     else:
         if not config.DATA_GOV_API_KEY:
             sys.exit("Set DATA_GOV_API_KEY first (see README.md)")
-        try:
-            records = markets.fetch()
-        except (OSError, ValueError) as e:
-            sys.exit(f"Download failed: {type(e).__name__}")  # never print the key
-        print(f"Downloaded {len(records)} rows, saved {markets.save(records)}")
+        failed = []
+        accepted = 0
+        for crop in (markets.CROPS if args.all else args.crop or ["Onion"]):
+            try:
+                records = markets.fetch(crop)
+                n = markets.save(records, commodity=crop)
+                accepted += n
+                print(crop, "downloaded", len(records), "accepted", n)
+            except (OSError, ValueError) as e:
+                failed.append(crop)
+                print(crop, "download failed", type(e).__name__)
+        if failed or not accepted:
+            sys.exit("Check the data source, API key and per-crop results above.")

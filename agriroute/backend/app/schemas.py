@@ -86,6 +86,7 @@ class ProfileUpdate(Address):
 
 
 class SaleIn(Strict):
+    commodity: str = Field(default="Onion", max_length=60)
     sale_date: date
     mandi_id: str = Field(pattern=ID_PATTERN)
     buyer_name: str = Field(min_length=1, max_length=60)
@@ -96,6 +97,7 @@ class SaleIn(Strict):
 
 
 class BestMandi(Strict):
+    commodity: str = Field(default="Onion", max_length=60)
     state: str = Field(min_length=2, max_length=60)
     quantity_kg: float = Field(gt=0, le=100_000, allow_inf_nan=False)
     # mandi id -> transport cost in rupees per quintal (100 kg) to that mandi

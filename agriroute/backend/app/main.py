@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import config, db
-from app.routes import auth, compare, forecast, markets, meta, recommend, sales
+from app.routes import auth, compare, forecast, intelligence, markets, messages, meta, recommend, sales
 from app.security import security_middleware
 from app.services import data_loader
 
@@ -18,12 +18,15 @@ log = logging.getLogger("agriroute")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if config.OTP_MODE not in ("console", "test", "email", "twilio"):
-        raise RuntimeError("OTP_MODE must be console, test, email or twilio")
-    if config.OTP_MODE == "email" and not (config.EMAIL_USER and config.EMAIL_PASS):
-        raise RuntimeError("Set EMAIL_USER and EMAIL_PASS in the .env file")
-    if config.ENV == "production" and config.OTP_MODE == "test":
-        raise RuntimeError("OTP_MODE=test must not be used in production")
+    if config.OTP_MODE not in ("console", "test", "email"):
+        raise RuntimeError("OTP_MODE must be console, test or email")
+    if config.ENV == "production":
+        if not config.DATABASE_URL:
+            raise RuntimeError("Production requires a PostgreSQL DATABASE_URL")
+        if config.OTP_MODE != "email":
+            raise RuntimeError("Production requires OTP_MODE=email")
+        if not (config.BREVO_API_KEY and config.BREVO_SENDER_EMAIL):
+            raise RuntimeError("Set BREVO_API_KEY and BREVO_SENDER_EMAIL")
     data_loader.load_all()
     db.init()
     yield
@@ -69,6 +72,8 @@ def home():
 
 app.mount("/app", StaticFiles(directory=config.BASE_DIR / "app" / "static"), name="pages")
 app.include_router(auth.router)
+app.include_router(intelligence.router)
+app.include_router(messages.router)
 app.include_router(sales.router)
 app.include_router(compare.router)
 app.include_router(markets.router)

@@ -1,4 +1,4 @@
-"""Onion mandis of every state, from the government's daily price API (data.gov.in)."""
+"""Commodity prices of every state, from the government's daily price API (data.gov.in)."""
 import hashlib
 import json
 import statistics
@@ -32,11 +32,18 @@ def market_id(state: str, district: str, market: str) -> str:
     return hashlib.sha256(f"{state}|{district}|{market}".lower().encode()).hexdigest()[:12]
 
 
-def save(records: list[dict], is_sample: bool = False) -> int:
+CROPS = ("Onion", "Tomato", "Potato", "Wheat", "Maize", "Rice", "Arhar (Tur/Red Gram)(Whole)")
+
+
+def save(records: list[dict], is_sample: bool = False, commodity: str = "Onion") -> int:
     """Stores API records. Prices arrive in Rs per quintal and are kept in Rs per kg."""
     rows = []
     for r in records:
         try:
+            crop = (r.get("commodity") or commodity).strip()
+            crop = next((c for c in CROPS if c.lower() == crop.lower()), None)
+            if not crop:
+                continue
             state = state_name(r["state"])
             district, market = r["district"].strip(), r["market"].strip()
             day = datetime.strptime(r["arrival_date"], "%d/%m/%Y").date()
@@ -45,12 +52,17 @@ def save(records: list[dict], is_sample: bool = False) -> int:
             continue  # skip broken rows
         if not (state and market and 0 < price <= 1000 and day <= config.today()):
             continue
-        rows.append((market_id(state, district, market), state, district, market, day.isoformat(),
+        rows.append((crop, market_id(state, district, market), state, district, market, day.isoformat(),
                      f"{r.get('variety', '')}|{r.get('grade', '')}", price, int(is_sample)))
     with db.connect() as conn:
+        db.serialize(conn, "market_prices")
+        if is_sample and conn.execute("SELECT 1 FROM market_prices WHERE is_sample=0 LIMIT 1").fetchone():
+            raise ValueError("Use a separate DB_PATH for sample data")
         if not is_sample and rows:
             conn.execute("DELETE FROM market_prices WHERE is_sample = 1")  # never mix real and fake
-        conn.executemany("INSERT OR REPLACE INTO market_prices VALUES (?, ?, ?, ?, ?, ?, ?, ?)", rows)
+        conn.executemany("INSERT INTO market_prices VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                         "ON CONFLICT(commodity, market_id, price_date, variety) DO UPDATE SET "
+                         "modal_price=excluded.modal_price, is_sample=excluded.is_sample", rows)
     return len(rows)
 
 
@@ -63,26 +75,34 @@ def fetch(commodity: str = "Onion") -> list[dict]:
             "offset": len(records), "filters[commodity]": commodity})
         with urllib.request.urlopen(f"{API_URL}?{query}", timeout=60) as response:
             data = json.load(response)
-        page = data.get("records", [])
-        records += page
-        if not page or len(records) >= int(data.get("total", 0)):
+        page = data.get("records")
+        if not isinstance(page, list):
+            raise ValueError("Missing records in price feed")
+        total = int(data.get("total", len(records)+len(page)))
+        if not page and total > len(records):
+            raise ValueError("Incomplete price feed")
+        records.extend(page)
+        if len(records) >= total:
             break
+    else:
+        raise ValueError("Price feed exceeded page limit")
     return records
 
 
-def states_with_data() -> list[str]:
+def states_with_data(commodity="Onion") -> list[str]:
     with db.connect() as conn:
-        rows = conn.execute("SELECT DISTINCT state FROM market_prices ORDER BY state")
+        rows = conn.execute("SELECT DISTINCT state FROM market_prices WHERE commodity=? ORDER BY state", (commodity,))
         return [r["state"] for r in rows]
 
 
-def in_state(state: str) -> list[dict]:
+def in_state(state: str, commodity="Onion") -> list[dict]:
     """Every mandi seen in this state, with its latest price."""
     with db.connect() as conn:
         rows = conn.execute(
             "SELECT p.* FROM market_prices p JOIN (SELECT market_id, MAX(price_date) AS day "
-            "FROM market_prices WHERE state = ? GROUP BY market_id) latest "
-            "ON p.market_id = latest.market_id AND p.price_date = latest.day", (state,)).fetchall()
+            "FROM market_prices WHERE state = ? AND commodity = ? GROUP BY market_id) latest "
+            "ON p.market_id = latest.market_id AND p.price_date = latest.day WHERE p.commodity = ?",
+            (state, commodity, commodity)).fetchall()
     grouped: dict = {}
     for r in rows:
         grouped.setdefault(r["market_id"], []).append(r)
