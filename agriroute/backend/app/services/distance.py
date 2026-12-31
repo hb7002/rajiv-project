@@ -48,7 +48,9 @@ def _geocode(query: str, state: str, budget: list[int]):
             point["lon"], point["lat"] = features[0]["geometry"]["coordinates"][:2]
             point["label"], point["layer"] = props.get("label", query), props.get("layer", "")
     with db.connect() as conn:
-        conn.execute("INSERT OR REPLACE INTO geo VALUES (:query, :lat, :lon, :label, :layer)", point)
+        conn.execute("INSERT INTO geo VALUES (?, ?, ?, ?, ?) ON CONFLICT(query) DO UPDATE SET "
+                     "lat=excluded.lat, lon=excluded.lon, label=excluded.label, layer=excluded.layer",
+                     (query, point["lat"], point["lon"], point["label"], point["layer"]))
     return point
 
 
@@ -63,9 +65,13 @@ def _locate(queries: list[str], state: str, budget: list[int]):
     return {}, False
 
 
+def address_key(farmer):
+    return f"{farmer['address']}, {farmer['district']}, {farmer['state']} {farmer['pincode']}, India"
+
+
 def _find(farmer: dict, mandis: list[dict], state: str) -> dict:
     budget = [MAX_NEW_LOOKUPS]
-    origin_key = f"{farmer['address']}, {farmer['district']}, {farmer['state']} {farmer['pincode']}, India"
+    origin_key = address_key(farmer)
     origin, rough_origin = _locate(
         [origin_key, f"{farmer['district']}, {farmer['state']}, India"], farmer["state"], budget)
     if not origin:
@@ -97,7 +103,8 @@ def _find(farmer: dict, mandis: list[dict], state: str) -> dict:
                 if km is None:
                     continue
                 saved[market_id] = {"km": round(km, 1), "approximate": bool(rough)}
-                conn.execute("INSERT OR REPLACE INTO distances VALUES (?, ?, ?, ?)",
+                conn.execute("INSERT INTO distances VALUES (?, ?, ?, ?) ON CONFLICT(origin, market_id) "
+                             "DO UPDATE SET km=excluded.km, approximate=excluded.approximate",
                              (origin_key, market_id, round(km, 1), int(rough)))
 
     wanted = {m["market_id"] for m in mandis}

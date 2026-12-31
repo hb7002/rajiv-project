@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="bulletin.css">
 <link rel="stylesheet" href="harvest-route.css">
 <link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="advisor.css">
 <script defer src="app.js"></script>
 </head>
 <body class="bulletin-page bulletin-inner-page" data-page="mandis">
@@ -45,7 +46,7 @@
 <header class="bulletin-masthead inner-masthead"><div><h1>Mandi ranking</h1><p>Compare take-home earnings using your own transport costs.</p></div><time id="bulletin-date"></time></header>
 <form id="best">
   <div class="rank-filter">
-    <label>State<select name="state" required></select></label>
+    <label>Crop and state<select id="rank-feed" required></select><input type="hidden" name="state"></label>
     <label>District filter<input id="district" placeholder="All districts" autocomplete="off"></label>
     <label>Quantity (kg)<input name="quantity_kg" type="number" inputmode="decimal" min="0.01" max="100000" step="any" required placeholder="e.g. 500"></label>
     <button class="bulletin-primary" id="calculate-rank" type="submit" disabled>Calculate ranking</button>

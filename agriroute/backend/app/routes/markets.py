@@ -15,18 +15,18 @@ def states():
 
 
 @router.get("/market-states")
-def market_states():
-    return markets.states_with_data()
+def market_states(commodity: str = "Onion"):
+    return markets.states_with_data(commodity)
 
 
 @router.get("/state-mandis")
-def state_mandis(state: str = Query(min_length=2, max_length=60)):
-    return markets.in_state(state)
+def state_mandis(commodity: str = "Onion", state: str = Query(min_length=2, max_length=60)):
+    return markets.in_state(state, commodity)
 
 
 @router.post("/best-mandi")
 def best_mandi(body: BestMandi):
-    known = {m["market_id"]: m for m in markets.in_state(body.state)}
+    known = {m["market_id"]: m for m in markets.in_state(body.state, body.commodity)}
     if any(key not in known for key in body.costs):
         raise HTTPException(404, "Unknown mandi for this state")
     results = []
@@ -54,6 +54,6 @@ def best_mandi(body: BestMandi):
 
 @router.get("/mandi-distances")
 def mandi_distances(state: str = Query(min_length=2, max_length=60),
-                    farmer: dict = Depends(current_farmer)):
+                    commodity: str = "Onion", farmer: dict = Depends(current_farmer)):
     """Road distance from the logged-in farmer's address to each mandi of a state."""
-    return distance.to_mandis(farmer, markets.in_state(state), state)
+    return distance.to_mandis(farmer, markets.in_state(state, commodity), state)

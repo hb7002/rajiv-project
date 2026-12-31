@@ -529,6 +529,126 @@ function renderComparison(res) {
   if(chartRows.length) requestAnimationFrame(drawChart);
 }
 
+// Reuse the same crop and state on all pages. Never mix CSV IDs with feed IDs.
+async function marketPicker(id,me,allowCsv=false){
+  const picker=$(id),feeds=await api("/market-catalog");
+  feeds.sort((a,b)=>Number(b.state===me.state)-Number(a.state===me.state));
+  if(allowCsv)feeds.push({commodity:"Onion",state:"CSV example",csv:true});
+  for(const f of feeds){
+    const label=f.commodity+" · "+f.state+(f.sample?" · sample":"");
+    picker.add(new Option(label,label));
+  }
+  const saved=sessionStorage.getItem("feed");
+  if(feeds.length===0)picker.add(new Option("No imported prices",""));
+  if(saved&&Array.from(picker.options).some(o=>o.value===saved))picker.value=saved;
+  picker.addEventListener("change",()=>sessionStorage.setItem("feed",picker.value));
+  return ()=>feeds[picker.selectedIndex];
+}
+
+const feedQuery=f=>new URLSearchParams({commodity:f.commodity,state:f.state}).toString();
+async function feedMarkets(feed){
+  if(feed.csv)return api("/mandis");
+  const rows=await api("/state-mandis?"+feedQuery(feed));
+  return rows.map(m=>({...m,mandi_id:m.market_id,name:m.market+" · "+m.district}));
+}
+
+async function sellingDesk(me){
+  const get=await marketPicker("#advisor-feed",me),status=$("#feed-status");
+  if(!get()){
+    status.textContent="No crop prices imported yet. You can record sales or try the onion example below.";
+    $(".csv-example").open=true;
+    return;
+  }
+  const district=$("#advisor-district"),trips=$("#trip-rows"),result=$("#decision-result"),plan=$("#plant-result");
+  let rows=[],current=[],revision=0;
+  function trip(){
+    const used=Array.from(trips.querySelectorAll("select"),e=>e.value);
+    const next=current.find(m=>!used.includes(m.market_id));
+    if(!next)return;
+    const row=make("div",undefined,"advisor-trip"),select=make("select");
+    fill(select,current,"market_id",m=>m.market+" · "+rupee(m.price_per_kg)+"/kg");
+    select.value=next.market_id;
+    const label=make("label","Mandi");label.append(select);row.append(label);
+    for(const [key,title] of [["km","Distance (km)"],["hours","Hours"],["transport_rs","Trip cost (₹)"],["fees_rs","Fees (₹)"]]){
+      const el=make("input"),field=make("label",title);
+      el.type="number";el.step="any";el.min="0";el.required=true;el.dataset.key=key;
+      if(key==="fees_rs")el.value="0";
+      field.append(el);row.append(field);
+    }
+    if(used.length){
+      const remove=make("button","Remove","bulletin-secondary");remove.type="button";
+      remove.onclick=()=>{revision++;row.remove();result.hidden=true;buttons();};
+      row.append(remove);
+    }
+    trips.append(row);result.hidden=true;revision++;buttons();
+  }
+  function buttons(){$("#add-trip").hidden=trips.children.length>=Math.min(10,current.length);}
+  function draw(){
+    revision++;result.hidden=plan.hidden=true;trips.replaceChildren();
+    const list=rows.filter(m=>m.district===district.value).sort((a,b)=>b.price_per_kg-a.price_per_kg);
+    current=list.filter(m=>!m.stale);
+    const board=$("#quote-board");board.replaceChildren();
+    for(const m of current.slice(0,3)){
+      const card=make("article");
+      card.append(make("span",m.market),make("strong",rupee(m.price_per_kg)+"/kg"),make("small",bulletinPriceDate(m.price_date)));
+      board.append(card);
+    }
+    $("#trip-form").hidden=!current.length;
+    if(!current.length)board.append(make("p","No recent quotes in this district. Check past seasons below."));
+    else trip();
+  }
+  async function load(){
+    const key=++revision,f=get();
+    $("#advisor-body").hidden=true;status.textContent="Loading prices…";
+    const data=await feedMarkets(f);
+    if(key!==revision)return;
+    rows=data;
+    const places=Array.from(new Set(rows.map(m=>m.district)));
+    district.replaceChildren(...places.map(d=>new Option(d,d)));
+    if(places.includes(me.district))district.value=me.district;
+    status.textContent=(f.sample?"Synthetic demo · ":"")+f.markets+" markets in "+f.state+" · Latest report "+bulletinPriceDate(f.latest);
+    $("#advisor-body").hidden=false;draw();
+  }
+  $("#add-trip").onclick=trip;district.onchange=draw;
+  $("#advisor-feed").onchange=()=>load().catch(e=>status.textContent=e.message);
+  $("#trip-form").oninput=()=>{revision++;result.hidden=true;};
+  $("#plant-form").oninput=()=>{revision++;plan.hidden=true;};
+  onSubmit("#trip-form",async d=>{
+    const key=++revision,{commodity,state}=get(),routes={};
+    for(const row of trips.children){
+      const id=row.querySelector("select").value;
+      if(routes[id])throw new Error("Choose a different mandi for each trip.");
+      routes[id]=Object.fromEntries(Array.from(row.querySelectorAll("input"),v=>[v.dataset.key,Number(v.value)]));
+    }
+    const r=await api("/insights/decision","POST",{commodity,state,trips:routes,quantity_kg:+d.quantity,
+      time_value_per_hour:+d.hourly,storage_loss_7d:+d.loss/100,storage_rs_7d:+d.storage,
+      trader_offer_per_kg:d.offer?+d.offer:null});
+    if(key!==revision)return;
+    const labels={sell_now:"Consider selling now",wait:"Consider holding for seven days",avoid_trip:"Trip costs exceed returns",not_sure:"Timing uncertain"};
+    const market=id=>r.results.find(m=>m.market_id===id)?.market;
+    const best=r.best_now==="trader"?"Trader pickup":market(r.best_now);
+    result.replaceChildren(make("h3",labels[r.advice]));
+    if(best)result.append(make("p","Best option today · "+best));
+    if(r.advice==="wait")result.append(make("p","Forecast destination · "+market(r.destination)));
+    for(const m of r.results)result.append(make("p",m.market+" · "+rupee(m.net_rs)+" net today · "+
+      (m.week_net_rs?rupee(m.week_net_rs.expected)+" estimated after storage":"Insufficient history for a forecast")));
+    if(r.bargain){
+      result.append(make("h3","Negotiation range "+r.bargain.indicative_range_per_kg.map(rupee).join(" – ")+"/kg"));
+      for(const text of r.bargain.talking_points)result.append(make("p",text));
+    }
+    result.hidden=false;
+  });
+  onSubmit("#plant-form",async d=>{
+    const key=++revision;
+    const r=await api("/insights/plan?"+feedQuery(get())+"&"+new URLSearchParams({district:district.value,maturity_days:d.days}));
+    if(key!==revision)return;
+    plan.replaceChildren(make("h3",r.candidate_sowing_window.map(bulletinPriceDate).join(" – ")),
+      make("p","Possible sowing window based on "+r.years.join(", ")+". "+r.warning));
+    plan.hidden=false;
+  });
+  await load();
+}
+
 async function dashboard(){
   if(location.hash==="#forecast-section"){location.replace("forecast.html");return;}
   if(location.hash==="#sales-section"){location.replace("sales.html");return;}
@@ -549,6 +669,7 @@ async function dashboard(){
   try {
     const [me,mandis,vehicles,villages] = await Promise.all([api("/me"),api("/mandis"),api("/vehicles"),api("/villages")]);
     setUser(me);
+    sellingDesk(me).catch(e=>$("#feed-status").textContent=e.message);
     $("#greeting").textContent = "Namaskar, " + (String(me.name || "farmer").trim().split(/\s+/)[0]) + ".";
     $("#account-location").textContent = [me.district, me.state].filter(Boolean).join(" · ");
     $("#mobile-avatar").textContent = initials(me.name);
@@ -561,7 +682,7 @@ async function dashboard(){
       if(!recent.length){list.append(make("li","No recorded sales yet."));return;}
       for(const sale of recent){
         const row=make("li"), info=make("div");
-        info.append(make("strong",names[sale.mandi_id]||sale.mandi_id),make("p",number(sale.quantity_kg)+" kg · "+bulletinPriceDate(sale.sale_date)));
+        info.append(make("strong",sale.commodity+" · "+(sale.market_name||sale.mandi_id)),make("p",number(sale.quantity_kg)+" kg · "+bulletinPriceDate(sale.sale_date)));
         row.append(info,make("strong",rupee(sale.net_amount),"recent-net"));list.append(row);
       }
     }).catch(()=>{const list=$("#recent-sales");if(list)list.replaceChildren(make("li","Recent sales could not be loaded. Open Sales to retry."));});
@@ -724,7 +845,7 @@ async function forecastPage(){
   if("ResizeObserver" in window)new ResizeObserver(drawPricePlot).observe($("#price-plot"));
   else window.addEventListener("resize",drawPricePlot);
   $(".historical-chart").addEventListener("toggle",()=>requestAnimationFrame(drawChart));
-  const [me,mandis]=await Promise.all([api("/me"),api("/mandis")]);
+  const me=await api("/me");
   setUser(me);
   const form=$("#compare"), select=form.elements.mandi_id;
   $("#show-comparison").onclick=()=>{
@@ -732,7 +853,10 @@ async function forecastPage(){
     $("#show-comparison").setAttribute("aria-expanded",String(expanded));
     $("#show-comparison").textContent=expanded?"Show recent 5 rows":"Show all "+$("#comparison").querySelectorAll("tbody tr").length+" comparison rows";
   };
+  const selected=await marketPicker("#forecast-feed",me,true);
+  const mandis=await feedMarkets(selected());
   fill(select,mandis,"mandi_id",m=>m.name);
+  $("#forecast-feed").onchange=()=>location.reload();
   const clear=()=>{
     fieldBusy($(".price-chart-panel"),false);
     priceHistory=[];priceForecast=null;chartRows=[];
@@ -751,9 +875,10 @@ async function forecastPage(){
     const key=++revision;
     clear();fieldBusy($(".price-chart-panel"),true);$("#current-status").textContent="Loading price history and forecast…";$("#chart-empty").textContent="Checking historical predictions…";
     const mandi=encodeURIComponent(data.mandi_id),horizon=encodeURIComponent(data.horizon);
-    const [hist,forecast,comparison]=await Promise.allSettled([
+    const f=selected(),q=new URLSearchParams({commodity:f.commodity,market_id:data.mandi_id,horizon});
+    const [hist,forecast,comparison]=await Promise.allSettled(f.csv?[
       api("/prices/"+mandi+"?days=30"),api("/forecast?mandi_id="+mandi+"&horizon="+horizon),api("/compare/"+mandi+"?horizon="+horizon)
-    ]);
+    ]:[api("/insights/history?"+q),api("/insights/forecast?"+q),api("/compare/"+mandi+"?"+q)]);
     if(key!==revision)return;
     fieldBusy($(".price-chart-panel"),false);
     renderCurrent(hist.status==="fulfilled"?hist.value:[],forecast.status==="fulfilled"?forecast.value:null,forecast.status==="rejected"?forecast.reason.message:"",hist.status==="rejected"?hist.reason.message:"");
@@ -770,11 +895,20 @@ async function salesPage(){
   table("#sales",[["Date",r=>r.sale_date],["Mandi",r=>r.mandi_id],["Net (₹)",r=>rupee(r.net_amount)]],[],"Loading sales…");
   $("#by-mandi-summary").textContent="Loading sales…";
   $("#by-buyer-summary").textContent="Loading sales…";
-  const [me,mandis]=await Promise.all([api("/me"),api("/mandis")]);
+  const me=await api("/me");
   setUser(me);
-  const names=Object.fromEntries(mandis.map(m=>[m.mandi_id,m.name]));
-  fill($("select[name=mandi_id]"),mandis,"mandi_id",m=>m.name);
-  $("#open-sale").disabled=!mandis.length;
+  const selected=await marketPicker("#sale-feed",me,true),names={};
+  let version=0;
+  async function loadSaleMarkets(){
+    const key=++version,select=$("#sale select[name=mandi_id]");
+    select.replaceChildren();
+    const rows=await feedMarkets(selected());
+    if(key!==version)return;
+    fill(select,rows,"mandi_id",m=>m.name);
+  }
+  $("#sale-feed").onchange=()=>loadSaleMarkets().catch(e=>show(e.message));
+  await loadSaleMarkets();
+  $("#open-sale").disabled=false;
   $("#open-sale").onclick=()=>{$("#sale-message").textContent="";$("#sale-dialog").showModal();};
   $("#close-sale").onclick=()=>$("#sale-dialog").close();
   const deleteSale=async id=>{
@@ -786,7 +920,7 @@ async function salesPage(){
     if(!sales.length){list.append(make("li","No sales recorded yet.","bulletin-muted"));return;}
     for(const r of sales){
       const li=make("li"), top=make("div",undefined,"mobile-sale-top");
-      top.append(make("strong",names[r.mandi_id]||r.mandi_id),make("strong",rupee(r.net_amount)));
+      top.append(make("strong",r.commodity+" · "+(names[r.mandi_id]||r.mandi_id)),make("strong",rupee(r.net_amount)));
       const meta=make("p",bulletinPriceDate(r.sale_date)+" · "+r.buyer_name+" · "+number(r.quantity_kg)+" kg @ "+rupee(r.price_per_kg)+"/kg","bulletin-muted");
       const details=make("details"), summary=make("summary","Receipt details");
       details.append(summary,make("p","Expenses: "+rupee(r.expenses)+" · Mandi price: "+(present(r.market_price)?rupee(r.market_price)+"/kg":"Unavailable"),"bulletin-muted"));
@@ -806,6 +940,7 @@ async function salesPage(){
   }
   async function refresh(){
     const [d,sales]=await Promise.all([api("/dashboard"),api("/sales")]);
+    for(const r of sales)names[r.mandi_id]=r.market_name;
     $("#metric-sales").textContent=number(d.total_sales);
     $("#metric-quantity").textContent=number(d.total_quantity_kg);
     $("#metric-revenue").textContent=rupee(d.total_net_amount);
@@ -813,7 +948,7 @@ async function salesPage(){
     $("#metric-expenses").textContent=costText(sales.reduce((sum,r)=>sum+Number(r.expenses),0));
     $("#totals").textContent="Sales: "+number(d.total_sales)+", quantity: "+number(d.total_quantity_kg)+" kg, money received: "+rupee(d.total_net_amount);
     table("#sales",[["Mandi / sale date",r=>{
-      const block=make("div",undefined,"receipt-name");block.append(make("strong",names[r.mandi_id]||r.mandi_id),make("small",bulletinPriceDate(r.sale_date)));return block;
+      const block=make("div",undefined,"receipt-name");block.append(make("strong",r.commodity+" · "+(names[r.mandi_id]||r.mandi_id)),make("small",bulletinPriceDate(r.sale_date)));return block;
     }],["Buyer",r=>r.buyer_name],["Qty (kg)",r=>number(r.quantity_kg)],["Sale price / kg",r=>{
       const block=make("div",undefined,"receipt-price");block.append(make("strong",rupee(r.price_per_kg)),make("small","Mandi rate: "+(present(r.market_price)?rupee(r.market_price):"—")));return block;
     }],["Expenses",r=>rupee(r.expenses)],["Net received",r=>make("strong",rupee(r.net_amount),"receipt-net")],["Notes / action",r=>{
@@ -830,7 +965,8 @@ async function salesPage(){
   }
   onSubmit("#sale",async(data,form)=>{
     for(const k of ["quantity_kg","price_per_kg","expenses"])data[k]=Number(data[k]);
-    await api("/sales","POST",data);form.reset();$("#sale-dialog").close();await refresh();show("Sale recorded successfully.","success");
+    data.commodity=selected().commodity;
+    await api("/sales","POST",data);const index=$("#sale-feed").selectedIndex;form.reset();$("#sale-feed").selectedIndex=index;$("#sale-dialog").close();await refresh();show("Sale recorded successfully.","success");
   });
   await refresh();
 }
@@ -970,14 +1106,14 @@ async function mandiPage(){
     $("#from").textContent="";$("#rank-instruction").textContent="Enter transport in ₹ per quintal for markets you want to rank.";
     draw();
     try{
-      const rows=chosen?await api("/state-mandis?state="+encodeURIComponent(chosen)):[];
+      const rows=chosen?await api("/state-mandis?"+feedQuery(selected())):[];
       if(key!==loadKey)return;
       all=Array.isArray(rows)?rows:[];ready=true;draw();setButtons();
     }catch(e){if(key===loadKey){ready=true;draw();setButtons();show(e.message);}return;}
     if(!all.length)return;
     $("#from").textContent="Checking road distances…";
     try{
-      const res=await api("/mandi-distances?state="+encodeURIComponent(chosen));
+      const res=await api("/mandi-distances?"+feedQuery(selected()));
       if(key!==loadKey)return;
       km=res.distances||{};
       const msg=String(res.message||"");
@@ -1001,7 +1137,7 @@ async function mandiPage(){
     const inputQty=Number(quantity.value);if(!present(inputQty)||inputQty<=0||inputQty>100000){show("Enter a quantity between 0 and 100,000 kg.");return;}
     const chosen=state.value,key=++revision;busy=true;setButtons();show("");
     try{
-      const res=await api("/best-mandi","POST",{state:chosen,quantity_kg:inputQty,costs:Object.fromEntries(entered.map(([k,v])=>[k,Number(v)]))});
+      const res=await api("/best-mandi","POST",{state:chosen,commodity:selected().commodity,quantity_kg:inputQty,costs:Object.fromEntries(entered.map(([k,v])=>[k,Number(v)]))});
       if(key!==revision||state.value!==chosen)return;
       const before=fieldRowPositions(tableEl);
       view=rankResultView(res);draw();
@@ -1028,10 +1164,10 @@ async function mandiPage(){
     }catch(err){if(key===revision)show(err.message);}
     finally{busy=false;setButtons();}
   });
-  const [me,states]=await Promise.all([api("/me"),api("/market-states")]);setUser(me);
-  state.replaceChildren(...states.map(s=>new Option(s,s)));
-  if(states.includes(me.state))state.value=me.state;
-  if(me.state&&!states.includes(me.state))show("No price data yet for "+me.state,"info");
+  const me=await api("/me");setUser(me);
+  const selected=await marketPicker("#rank-feed",me);
+  state.value=selected()?.state||"";
+  $("#rank-feed").onchange=()=>{state.value=selected().state;district.value="";load();};
   await load();
 }
 
@@ -1064,7 +1200,7 @@ async function start(){
         const phone=$("[name=phone]").value;
         if(!/^[6-9][0-9]{9}$/.test(phone))throw new Error("Enter a valid 10-digit mobile number.");
         const email=$("[name=email]").value.trim();
-        if(email&&!$("[name=email]").validity.valid)throw new Error("Enter a valid email address.");
+        if(!email||!$("[name=email]").validity.valid)throw new Error("Enter a valid email address.");
         const res=await api("/auth/otp/request","POST",{phone,email});
         show(res.message+(res.test_otp?" Test OTP: "+res.test_otp:""),"info");
       }catch(e){show(e.message);}finally{b.disabled=false;b.textContent="Send OTP";}

@@ -1,4 +1,6 @@
 """A farmer's own sale records and dashboard. Nobody can see another farmer's data."""
+from statistics import median
+
 from fastapi import APIRouter, Depends, HTTPException
 
 from app import config, db
@@ -12,9 +14,17 @@ router = APIRouter()
 def _records(farmer_id: int) -> list[dict]:
     with db.connect() as conn:
         rows = conn.execute(
-            "SELECT id, sale_date, mandi_id, buyer_name, quantity_kg, price_per_kg, expenses, notes "
+            "SELECT id, commodity, sale_date, mandi_id, buyer_name, quantity_kg, price_per_kg, expenses, notes "
             "FROM sales WHERE farmer_id = ? ORDER BY sale_date DESC, id DESC",
             (farmer_id,)).fetchall()
+        quotes = {}
+        for row in conn.execute(
+            "SELECT s.id, p.market, p.modal_price FROM sales s JOIN market_prices p "
+            "ON p.commodity=s.commodity AND p.market_id=s.mandi_id AND p.price_date=s.sale_date "
+            "WHERE s.farmer_id=?", (farmer_id,)):
+            quotes.setdefault(row["id"], []).append(row["modal_price"])
+        labels = dict(conn.execute("SELECT DISTINCT p.market_id, p.market FROM market_prices p "
+                                   "JOIN sales s ON p.market_id=s.mandi_id WHERE s.farmer_id=?", (farmer_id,)))
     prices = data_loader.prices()
     market = {(m, d.isoformat()): float(p)
               for m, d, p in zip(prices["mandi_id"], prices["date"], prices["modal_price"])}
@@ -23,7 +33,9 @@ def _records(farmer_id: int) -> list[dict]:
         r = dict(row)
         r["net_amount"] = round(r["quantity_kg"] * r["price_per_kg"] - r["expenses"], 2)
         # The mandi's price that day, to compare with what the farmer got
-        r["market_price"] = market.get((r["mandi_id"], r["sale_date"]))
+        r["market_name"] = labels.get(r["mandi_id"], data_loader.mandis().get(r["mandi_id"], r["mandi_id"]))
+        r["market_price"] = (median(quotes[r["id"]]) if r["id"] in quotes else
+                             market.get((r["mandi_id"], r["sale_date"])) if r["commodity"] == "Onion" else None)
         r["difference_per_kg"] = (None if r["market_price"] is None
                                   else round(r["price_per_kg"] - r["market_price"], 2))
         result.append(r)
@@ -42,17 +54,20 @@ def _group(records: list[dict], key: str) -> list[dict]:
 
 @router.post("/sales", status_code=201)
 def add_sale(body: SaleIn, farmer: dict = Depends(current_farmer)):
-    if body.mandi_id not in data_loader.mandis():
-        raise HTTPException(404, "Unknown mandi")
+    if body.commodity != "Onion" or body.mandi_id not in data_loader.mandis():
+        with db.connect() as conn:
+            if not conn.execute("SELECT 1 FROM market_prices WHERE commodity=? AND market_id=? LIMIT 1",
+                                (body.commodity, body.mandi_id)).fetchone():
+                raise HTTPException(404, "Unknown crop or mandi")
     if body.sale_date > config.today():
         raise HTTPException(422, "Sale date cannot be in the future")
     with db.connect() as conn:
         cur = conn.execute(
             "INSERT INTO sales (farmer_id, sale_date, mandi_id, buyer_name, quantity_kg, "
-            "price_per_kg, expenses, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            "price_per_kg, expenses, notes, commodity) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
             (farmer["id"], body.sale_date.isoformat(), body.mandi_id, body.buyer_name,
-             body.quantity_kg, body.price_per_kg, body.expenses, body.notes))
-    return {"id": cur.lastrowid}
+             body.quantity_kg, body.price_per_kg, body.expenses, body.notes, body.commodity))
+        return {"id": cur.fetchone()[0]}
 
 
 @router.get("/sales")

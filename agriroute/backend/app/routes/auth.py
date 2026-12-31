@@ -1,5 +1,5 @@
 """Signup, login, logout and profile."""
-import sqlite3
+
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
@@ -26,7 +26,10 @@ def request_otp(body: OtpRequest, request: Request):
         if conn.execute("SELECT 1 FROM farmers WHERE phone = ?", (body.phone,)).fetchone():
             raise HTTPException(409, "This phone number is already registered")
     code = otp.send(body.phone, body.email)
-    reply = {"message": "OTP sent. It works for 5 minutes."}
+    message = "Check your email for the signup code. It expires in 5 minutes."
+    if config.OTP_MODE != "email":
+        message = "Development code generated. It expires in 5 minutes."
+    reply = {"message": message}
     if config.OTP_MODE == "test":
         reply["test_otp"] = code
     return reply
@@ -41,12 +44,12 @@ def signup(body: Signup):
         with db.connect() as conn:
             cur = conn.execute(
                 "INSERT INTO farmers (name, phone, village_id, password_hash, state, district, "
-                "address, pincode, email) VALUES (?, ?, '', ?, ?, ?, ?, ?, ?)",
+                "address, pincode, email) VALUES (?, ?, '', ?, ?, ?, ?, ?, ?) RETURNING id",
                 (body.name, body.phone, password_hash, body.state, body.district,
                  body.address, body.pincode, body.email.lower()))
             conn.execute("DELETE FROM otps WHERE phone = ?", (body.phone,))
-            return {"token": auth.create_session(conn, cur.lastrowid)}
-    except sqlite3.IntegrityError:
+            return {"token": auth.create_session(conn, cur.fetchone()[0])}
+    except db.IntegrityError:
         raise HTTPException(409, "This phone number is already registered")
 
 

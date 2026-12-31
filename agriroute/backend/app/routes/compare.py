@@ -6,8 +6,8 @@ from fastapi import APIRouter, HTTPException, Path, Query
 
 from app import config
 from app.schemas import ID_PATTERN
-from app.services import data_loader
-from app.services.forecaster import forecast
+from app.services import data_loader, intelligence
+from app.services.forecaster import predict
 
 router = APIRouter()
 
@@ -15,21 +15,27 @@ router = APIRouter()
 @router.get("/compare/{mandi_id}")
 def compare(
     mandi_id: str = Path(pattern=ID_PATTERN),
-    horizon: Literal["1", "7"] = "7",
+    horizon: Literal["1", "7", "14"] = "7",
+    commodity: str | None = None,
     days: int = Query(30, ge=1, le=90),
 ):
-    if mandi_id not in data_loader.mandis():
+    if not commodity and mandi_id not in data_loader.mandis():
         raise HTTPException(404, "Unknown mandi")
     h = int(horizon)
-    history = data_loader.history(mandi_id, config.today())
+    if commodity:
+        series = intelligence.history(commodity, mandi_id)
+    else:
+        history = data_loader.history(mandi_id, config.today())
+        series = list(zip(history["date"], history["modal_price"]))
+    observed = dict(series)
     rows = []
-    for made_on in list(history["date"])[-days:]:
-        f = forecast(mandi_id, made_on, h)  # sees prices up to made_on only
+    for made_on in list(observed)[-days:]:
+        f = predict(series, made_on, h)  # sees prices up to made_on only
         if f is None:
             continue
         target = made_on + timedelta(days=h)
-        found = data_loader.price_from(mandi_id, target)
-        actual = found[1] if found and found[0] <= config.today() else None
+        actual = next((observed[target + timedelta(days=i)] for i in range(config.STALE_DAYS + 1)
+                       if target + timedelta(days=i) in observed), None)
         rows.append({
             "made_on": made_on,
             "target_date": target,

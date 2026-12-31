@@ -72,7 +72,8 @@ def _too_many(ip: str) -> bool:
 
 def _check(request: Request):
     ip = request.client.host if request.client else "unknown"
-    if _too_many(ip):
+    # Static page loads include many fonts, icons and stylesheets. Count API traffic only.
+    if not request.url.path.startswith("/app/") and _too_many(ip):
         return JSONResponse({"detail": "Too many requests. Try again in a minute."}, 429)
     if request.method in ("POST", "PUT", "PATCH"):
         length = request.headers.get("content-length", "")

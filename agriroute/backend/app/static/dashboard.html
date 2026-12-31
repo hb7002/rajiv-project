@@ -9,7 +9,8 @@
   <link rel="stylesheet" href="bulletin.css">
 <link rel="stylesheet" href="harvest-route.css">
 <link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="advisor.css">
+<script defer src="app.js"></script>
 </head>
 <body class="bulletin-page" data-page="dashboard">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -27,7 +28,7 @@
       </nav>
       <div class="publication-note">
         <span class="bulletin-label" id="lot-label">Market coverage</span>
-        <strong id="lot-title">Onion market</strong>
+        <strong id="lot-title">Onion CSV example</strong>
         <p id="lot-description">Loading supported markets…</p>
       </div>
     </div>
@@ -49,11 +50,47 @@
     <header class="bulletin-masthead">
       <div>
         <h1 id="greeting">Namaskar, farmer.</h1>
-        <p class="market-context">Onion markets · Estimated returns</p>
+        <p class="market-context">Market prices · Selling &amp; planting decisions</p>
       </div>
       <time id="bulletin-date"></time>
     </header>
 
+    <section id="advisor" class="advisor-box">
+      <div class="advisor-heading"><h2>Plan your sale</h2><a href="mandis.html">All mandi prices →</a></div>
+      <p id="feed-status" role="status">Checking reported prices…</p>
+      <div id="advisor-body" hidden>
+        <div class="advisor-grid">
+          <label>Crop and state<select id="advisor-feed"></select></label>
+          <label>District<select id="advisor-district"></select></label>
+        </div>
+        <div id="quote-board"></div>
+        <form id="trip-form">
+          <div class="advisor-grid">
+            <label>Harvest (kg)<input type="number" name="quantity" required min="0.01" max="100000" step="any" placeholder="500"></label>
+            <label>Trader pickup offer (₹/kg)<input type="number" name="offer" min=".01" step="any" placeholder="Optional"></label>
+            <label>Your time (₹/hour)<input type="number" name="hourly" required min="0" step="any" value="0"></label>
+          </div>
+          <div id="trip-rows"></div>
+          <button type="button" class="bulletin-secondary" id="add-trip">+ Compare another mandi</button>
+          <details open><summary>Seven days of storage</summary>
+            <div class="advisor-grid">
+              <label>Expected loss (%)<input name="loss" type="number" required min="0" max="100" step="any" placeholder="Enter 0 if none"></label>
+              <label>Storage cost (₹)<input name="storage" type="number" required min="0" step="any" placeholder="Whole load"></label>
+            </div>
+          </details>
+          <button type="submit" class="bulletin-primary">Compare selling options</button>
+          <div class="advisor-answer" id="decision-result" aria-live="polite" hidden></div>
+        </form>
+        <details id="planning"><summary>When could I plant this crop?</summary>
+          <form id="plant-form" class="advisor-grid">
+            <label>Days from sowing to sale<input type="number" name="days" min="1" max="730" required placeholder="e.g. 90"></label>
+            <button type="submit" class="bulletin-secondary">Check past seasons</button>
+          </form>
+          <div class="advisor-answer" id="plant-result" aria-live="polite" hidden></div>
+        </details>
+      </div>
+    </section>
+    <details class="csv-example"><summary>Onion transport calculator · example CSV data</summary>
     <section class="harvest-strip" aria-label="Harvest details" data-collapsed="false">
       <button id="harvest-summary" type="button" class="harvest-summary" aria-controls="recommend" aria-expanded="true" hidden>Your harvest <span>Edit</span></button>
       <form id="recommend" class="bulletin-harvest-form">
@@ -66,7 +103,7 @@
         </div>
         <button type="submit" class="bulletin-primary" id="calculate-button" disabled>Show where to sell</button>
       </form>
-      <p class="bulletin-muted">Onion is currently the only supported crop. Estimates use available market prices, which may be synthetic.</p>
+      <p class="bulletin-muted">This separate calculator uses local example CSVs and estimated vehicle costs.</p>
       <div id="setup-error" class="bulletin-notice" role="alert" hidden><span id="setup-error-text"></span><button type="button" class="bulletin-secondary" id="retry-setup">Retry</button></div>
     </section>
 
@@ -159,6 +196,7 @@
       <figcaption>Farm-to-market journey · Illustration</figcaption>
     </figure>
 
+    </details>
     <footer class="bulletin-sales" aria-label="Recorded sales summary"><div class="ag-sales-head"><h2>Recorded sales</h2><span>Completed transactions</span></div>
       <div class="sales-meter"><span class="bulletin-label">Recorded net revenue</span><strong id="metric-revenue">—</strong></div>
       <div class="sales-meter"><span class="bulletin-label">Total sold</span><strong><span id="metric-quantity">—</span><small> kg</small></strong></div>
