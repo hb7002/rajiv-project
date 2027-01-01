@@ -64,6 +64,9 @@ def charges() -> dict:
 
 def load_all() -> None:
     """Called at startup so that broken files fail early."""
+    from app.services import cost_validator
+
+    cost_validator.validate_all(config.DATA_DIR)
     for f in (prices, mandis, villages, vehicles, distances, charges):
         f()
 
