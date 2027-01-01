@@ -5,3 +5,7 @@ __pycache__/
 *.db
 node_modules/
 agriroute/ml/data/raw/
+data/raw/
+data/processed/
+agriroute/ml/data/raw/
+agriroute/ml/data/processed/
