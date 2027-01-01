@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fcf9ef">
+<meta name="theme-color" content="#081c19">
 <title>Mandi ranking · AgriRoute</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="bulletin.css">
-<link rel="stylesheet" href="harvest-route.css">
 <link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="advisor.css">
+<link rel="stylesheet" href="i18n.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="pages.css">
+<script defer src="i18n.js"></script>
 <script defer src="app.js"></script>
+<script defer src="orchard.js"></script>
 </head>
 <body class="bulletin-page bulletin-inner-page" data-page="mandis">
+<div class="orchard" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <aside class="bulletin-sidebar">
     <div>
@@ -43,7 +45,14 @@
   </header>
 
 <main class="bulletin-main" id="main-content">
-<header class="bulletin-masthead inner-masthead"><div><h1>Mandi ranking</h1><p>Compare take-home earnings using your own transport costs.</p></div><time id="bulletin-date"></time></header>
+<header class="bulletin-masthead inner-masthead"><div class="page-name"><span class="page-emblem"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 9l3-6h14l3 6a3 3 0 0 1-5 2 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-5-2M9 21v-6h6v6"/></svg></span><div><h1>Mandi ranking</h1><p>Compare take-home earnings using your own transport costs.</p></div></div><time id="bulletin-date"></time><button type="button" id="motion" aria-label="Pause motion" title="Pause motion" hidden><span>Ⅱ</span></button><svg class="fields" aria-hidden="true" viewBox="0 0 1200 270" preserveAspectRatio="none">
+        <circle cx="912" cy="172" r="149" fill="#a2ffad" opacity=".12"/>
+        <path d="M250 270Q580 92 775 170T1200 70V270" fill="#89cf84" opacity=".23"/>
+        <path d="M195 270Q482 123 736 210T1200 112V270" fill="#79cf94" opacity=".3"/>
+        <path d="M300 270Q660 115 924 214T1200 153V270" fill="#075440" opacity=".7"/>
+        <path d="M470 270Q690 143 970 239T1200 180V270" fill="#073f35" opacity=".63"/>
+        <g stroke="#ceffcc" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"><path d="M565 102q12 -6 22 4q5 -13 19 -14M620 69q8 -3 14 4q4 -9 12 -8M585 53q6 -3 11 3q3 -8 10 -7"/></g>
+      </svg></header>
 <form id="best">
   <div class="rank-filter">
     <label>Crop and state<select id="rank-feed" required></select><input type="hidden" name="state"></label>
@@ -57,7 +66,7 @@
     <p class="rank-lead-note" id="result" role="status"></p>
   </section>
   <section class="rank-register">
-    <div class="rank-register-heading"><div><h2>Available mandis</h2><p id="count" class="bulletin-muted">Loading markets…</p></div><p class="rank-unit">Transport rate <strong>₹ / quintal</strong><span>1 quintal = 100 kg</span></p></div>
+    <div class="rank-register-heading"><div><h2><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 9l3-6h14l3 6a3 3 0 0 1-5 2 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-5-2M9 21v-6h6v6"/></svg>Available mandis</h2><p id="count" class="bulletin-muted">Loading markets…</p></div><p class="rank-unit">Transport rate <strong>₹ / quintal</strong><span>1 quintal = 100 kg</span></p></div>
     <p id="rank-instruction" class="bulletin-muted">Enter a transport rate for each mandi you want to compare.</p>
     <p id="from" class="bulletin-muted" role="status"></p>
     <div class="rank-table-wrap"><table id="mandis" class="market-ledger" aria-label="Editable mandi comparison"></table></div>

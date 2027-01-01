@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fcf9ef">
+<meta name="theme-color" content="#081c19">
 <title>Sales records · AgriRoute</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="bulletin.css">
-<link rel="stylesheet" href="harvest-route.css">
 <link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="advisor.css">
+<link rel="stylesheet" href="i18n.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="pages.css">
+<script defer src="i18n.js"></script>
 <script defer src="app.js"></script>
+<script defer src="orchard.js"></script>
 </head>
 <body class="bulletin-page bulletin-inner-page" data-page="sales">
+<div class="orchard" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <aside class="bulletin-sidebar">
     <div>
@@ -43,13 +45,20 @@
   </header>
 
 <main class="bulletin-main" id="main-content">
-<header class="bulletin-masthead inner-masthead"><div><h1>Sales records</h1><p>Actual sales and expenses recorded by you.</p></div><button type="button" id="open-sale" class="bulletin-primary" disabled>+ Record new sale</button></header>
+<header class="bulletin-masthead inner-masthead"><div class="page-name"><span class="page-emblem"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2M9 9h6m-6 4h4"/></svg></span><div><h1>Sales records</h1><p>Actual sales and expenses recorded by you.</p></div></div><button type="button" id="open-sale" class="bulletin-primary" disabled>+ Record new sale</button><button type="button" id="motion" aria-label="Pause motion" title="Pause motion" hidden><span>Ⅱ</span></button><svg class="fields" aria-hidden="true" viewBox="0 0 1200 270" preserveAspectRatio="none">
+        <circle cx="912" cy="172" r="149" fill="#a2ffad" opacity=".12"/>
+        <path d="M250 270Q580 92 775 170T1200 70V270" fill="#89cf84" opacity=".23"/>
+        <path d="M195 270Q482 123 736 210T1200 112V270" fill="#79cf94" opacity=".3"/>
+        <path d="M300 270Q660 115 924 214T1200 153V270" fill="#075440" opacity=".7"/>
+        <path d="M470 270Q690 143 970 239T1200 180V270" fill="#073f35" opacity=".63"/>
+        <g stroke="#ceffcc" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"><path d="M565 102q12 -6 22 4q5 -13 19 -14M620 69q8 -3 14 4q4 -9 12 -8M585 53q6 -3 11 3q3 -8 10 -7"/></g>
+      </svg></header>
 <section class="sale-statement" aria-label="Recorded sales summary">
   <div class="statement-lead"><span>Recorded net revenue</span><strong id="metric-revenue">—</strong><p>Across <b id="metric-sales">—</b> sales · <b id="metric-quantity">—</b> kg sold</p></div>
   <div class="statement-equation"><div><span>Gross sale value</span><strong id="metric-gross">—</strong></div><div><span>Recorded expenses</span><strong id="metric-expenses">—</strong></div><p>Net is the sum of recorded sale returns after expenses.</p></div>
 </section>
 <p id="totals" class="visually-hidden" role="status">Loading recorded sales…</p>
-<section class="sale-record-section"><div class="price-report-heading"><h2>Completed mandi receipts</h2><span>Recorded actuals</span></div><div class="register-table sales-desktop-table"><table id="sales" class="responsive-ledger sale-receipts"></table></div><ul id="mobile-sales" class="mobile-sales-list" aria-label="Recorded sales"></ul></section>
+<section class="sale-record-section"><div class="price-report-heading"><h2><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2M9 9h6m-6 4h4"/></svg>Completed mandi receipts</h2><span>Recorded actuals</span></div><div class="register-table sales-desktop-table"><table id="sales" class="responsive-ledger sale-receipts"></table></div><ul id="mobile-sales" class="mobile-sales-list" aria-label="Recorded sales"></ul></section>
 <div class="sales-breakdowns">
 <section><div class="price-report-heading"><h2>By mandi</h2><span>Net revenue</span></div><div id="by-mandi-summary" class="sales-group-list"></div></section>
 <section><div class="price-report-heading"><h2>By buyer</h2><span>Net revenue</span></div><div id="by-buyer-summary" class="sales-group-list"></div></section>

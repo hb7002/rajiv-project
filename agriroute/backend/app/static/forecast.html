@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fcf9ef">
+<meta name="theme-color" content="#081c19">
 <title>Price analysis &amp; forecast · AgriRoute</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="bulletin.css">
-<link rel="stylesheet" href="harvest-route.css">
 <link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="advisor.css">
+<link rel="stylesheet" href="i18n.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="pages.css">
+<script defer src="i18n.js"></script>
 <script defer src="app.js"></script>
+<script defer src="orchard.js"></script>
 </head>
 <body class="bulletin-page bulletin-inner-page" data-page="forecast">
+<div class="orchard" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <aside class="bulletin-sidebar">
     <div>
@@ -43,14 +45,22 @@
   </header>
 
 <main class="bulletin-main" id="main-content">
-<header class="bulletin-masthead inner-masthead"><div><h1>Price analysis &amp; forecast</h1><p>Observed crop prices, estimated selling windows and historical model evaluation.</p></div><time id="bulletin-date"></time></header>
-<label class="feed-picker">Crop and state<select id="forecast-feed"></select></label><section class="price-controls"><form id="compare" class="price-control-form">
+<header class="bulletin-masthead inner-masthead"><div class="page-name"><span class="page-emblem"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5"/></svg></span><div><h1>Price analysis &amp; forecast</h1><p>Observed crop prices, estimated selling windows and historical model evaluation.</p></div></div><time id="bulletin-date"></time><button type="button" id="motion" aria-label="Pause motion" title="Pause motion" hidden><span>Ⅱ</span></button><svg class="fields" aria-hidden="true" viewBox="0 0 1200 270" preserveAspectRatio="none">
+        <circle cx="912" cy="172" r="149" fill="#a2ffad" opacity=".12"/>
+        <path d="M250 270Q580 92 775 170T1200 70V270" fill="#89cf84" opacity=".23"/>
+        <path d="M195 270Q482 123 736 210T1200 112V270" fill="#79cf94" opacity=".3"/>
+        <path d="M300 270Q660 115 924 214T1200 153V270" fill="#075440" opacity=".7"/>
+        <path d="M470 270Q690 143 970 239T1200 180V270" fill="#073f35" opacity=".63"/>
+        <g stroke="#ceffcc" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"><path d="M565 102q12 -6 22 4q5 -13 19 -14M620 69q8 -3 14 4q4 -9 12 -8M585 53q6 -3 11 3q3 -8 10 -7"/></g>
+      </svg></header>
+<section class="price-controls"><form id="compare" class="price-control-form">
+<label class="feed-picker">Crop and state<select id="forecast-feed"></select></label>
 <label>Mandi<select name="mandi_id" required></select></label>
-<fieldset class="horizon-pick"><legend>Forecast horizon</legend><div><label><input type="radio" name="horizon" value="14">14 days</label><label><input type="radio" name="horizon" value="7" checked>7 days</label></div></fieldset>
+<fieldset class="horizon-pick"><legend>Forecast horizon</legend><div><label id="csv-one-day" hidden><input type="radio" name="horizon" value="1" disabled>1 day</label><label><input type="radio" name="horizon" value="7" checked>7 days</label><label><input type="radio" name="horizon" value="14">14 days</label></div></fieldset>
 <button class="bulletin-primary" type="submit">Compare prices</button>
 </form></section>
 <section class="price-report" id="current-outlook">
-<div class="price-report-heading"><h2>Market price outlook</h2><span id="forecast-date">Select a mandi</span></div>
+<div class="price-report-heading"><h2><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5"/></svg>Market price outlook</h2><span id="forecast-date">Select a mandi</span></div>
 <div class="price-report-grid">
   <aside class="price-quote" id="current-metrics" aria-label="Price comparison">
     <div class="quote-now"><span>Latest observed / kg</span><strong id="observed-price">—</strong><p id="observed-date"></p></div>
@@ -66,7 +76,7 @@
 <p class="forecast-data-note">Market data may be synthetic. Forecasts are estimates, not guaranteed outcomes.</p>
 </section>
 <section class="evaluation-report">
-<div class="price-report-heading"><h2>Historical model evaluation</h2><span>Actual vs. predicted prices</span></div>
+<div class="price-report-heading"><h2><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M1 12h5l4-9 4 18 4-9h5"/></svg>Historical model evaluation</h2><span>Actual vs. predicted prices</span></div>
 <div id="chart-empty" class="bulletin-empty"><strong>Select a mandi to compare</strong><p>Historical results will appear here.</p></div>
 <div class="evaluation-grid">
   <div class="evaluation-ledger"><div class="register-table"><table id="comparison" class="responsive-ledger comparison-ledger"></table></div><button type="button" class="bulletin-secondary" id="show-comparison" aria-expanded="false" aria-controls="comparison" hidden>Show all comparison rows</button></div>

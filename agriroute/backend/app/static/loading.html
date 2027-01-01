@@ -3,18 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#173631">
+<meta name="theme-color" content="#081c19">
 <title>Preparing your workspace · AgriRoute</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="bulletin.css">
-<link rel="stylesheet" href="harvest-route.css">
 <link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="i18n.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="pages.css">
+<script defer src="i18n.js"></script>
 <script defer src="app.js"></script>
+<script defer src="orchard.js"></script>
 </head>
 <body class="bulletin-auth bulletin-loading" data-page="loading">
+<div class="orchard" aria-hidden="true"></div>
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<div class="loading-publication"><header><span>AgriRoute</span></header>
-<main id="main-content" class="session-center"><div class="loading-landscape" aria-hidden="true"><img src="assets/route-loading.svg" alt=""></div>
-<a class="bulletin-brand" href="index.html"><img src="assets/route-mark.svg" alt="" width="32" height="32"><span><strong>AgriRoute<span class="brand-dot">.</span></strong><small>Good harvests go further.</small></span></a><h1>Preparing your workspace…</h1><div class="session-progress" id="session-progress" role="progressbar" aria-label="Checking your session"><i></i></div><p id="loading-status" role="status">Checking your session…</p>
+<div class="loading-publication"><header><span>AgriRoute</span><button type="button" id="motion" aria-label="Pause motion" title="Pause motion" hidden><span>Ⅱ</span></button></header>
+<main id="main-content" class="session-center"><div class="loading-landscape" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 392" preserveAspectRatio="xMidYMax meet"><g stroke="#aaba91" stroke-width="1" fill="none" opacity=".35"><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(-65 -180)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(-58 -167)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(-51 -154)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(-44 -141)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(-37 -128)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(-30 -115)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(-23 -102)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(-16 -89)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(-9 -76)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(-2 -63)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(5 -50)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(12 -37)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(19 -24)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(26 -11)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(33 2)"/><path d="M-50 262C77 285 120 176 245 191s125 58 241 8 128-87 202-67 144 26 229-48" transform="translate(40 15)"/></g><path d="M75 334c117-9 155-60 260-54 102 6 182 36 230-11 37-36-42-64-15-99 21-28 84-10 139-42 20-12 26-23 29-34" fill="none" stroke="#657e62" stroke-width="2.5"/><path d="M75 334c117-9 155-60 260-54 102 6 182 36 230-11 37-36-42-64-15-99 21-28 84-10 139-42 20-12 26-23 29-34" pathLength="1" fill="none" stroke="#ffd590" stroke-width="3" stroke-linecap="round" class="ag-routeDraw"/><circle cx="75" cy="334" r="6" fill="#eb9e64"/><circle cx="718" cy="94" r="6" fill="#ffd590"/><path d="m695 89 23-18 23 18m-43-1v15m40-15v15M54 323l9-8m-4 13 10-9" fill="none" stroke="#ffd590" stroke-width="2"/></svg></div>
+<a class="session-mark" href="index.html" aria-label="AgriRoute"><img src="assets/route-mark.svg" alt="" width="60" height="60"></a><div class="seeds" aria-hidden="true"><span>AgriRoute</span><canvas width="920" height="220"></canvas></div><h1>Preparing your workspace…</h1><div class="session-progress" id="session-progress" role="progressbar" aria-label="Checking your session"><i></i></div><p id="loading-status" role="status">Checking your session…</p>
 <div id="session-recovery" class="session-recovery" hidden><h2>Could not continue</h2><div><button class="bulletin-primary" type="button" id="loading-retry" hidden>Try again</button><a href="index.html">Back to sign in</a></div></div></main>
 <footer>Good harvests go further.</footer></div></body></html>
