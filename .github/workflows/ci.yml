@@ -29,12 +29,12 @@ jobs:
 
       - name: Run backend tests
         working-directory: agriroute/backend
-        run: pytest -v --tb=short
+        run: python -m pytest -v --tb=short
 
       - name: Run ML tests (if present)
         run: |
           if [ -d "agriroute/ml/tests" ] && compgen -G "agriroute/ml/tests/test_*.py" > /dev/null; then
-            PYTHONPATH="agriroute/backend:agriroute" pytest agriroute/ml/tests -v --tb=short
+            PYTHONPATH="agriroute/backend:agriroute" python -m pytest agriroute/ml/tests -v --tb=short
           else
             echo "No ML tests yet; skipping."
           fi
