@@ -1203,7 +1203,7 @@ async function start(){
         if(!email||!$("[name=email]").validity.valid)throw new Error("Enter a valid email address.");
         const res=await api("/auth/otp/request","POST",{phone,email});
         show(res.message+(res.test_otp?" Test OTP: "+res.test_otp:""),"info");
-      }catch(e){show(e.message);}finally{b.disabled=false;b.textContent="Send OTP";}
+      }catch(e){show(e.message);}finally{b.disabled=false;b.textContent="Email code";}
     };
     await stateList($("select[name=state]"), true);
   }
