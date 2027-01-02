@@ -1,0 +1,745 @@
+/* AgriRoute design. Loaded last, on top of dashboard.css and pages.css.
+   Colours are variables: light first, then dark. theme.js sets data-theme on <html>. */
+html[data-theme=light] { color-scheme: light; --bg: #f4f7ee; --card: #fff; --text: #1d2b21; --muted: #4d5f52; --line: #d5dfd0; --field: #fff; --field-line: #8b9c8d; --green: #256238; --action: #256238; --on-action: #fff; --gold: #855600; --tint: #e6f0df; --warn: #fff4d6; --warn-text: #4f3a08; --loss: #a5351f; --sky1: #fdf6df; --sky2: #dcebd0; --hill1: #c3dcae; --hill2: #9cc587; --hill3: #6fa463; --hill4: #4f8a4b; --header: #fff; --shadow: 0 2px 10px #29422a14 }
+html[data-theme=dark] { color-scheme: dark; --bg: #151c17; --card: #1f2821; --text: #eef1e8; --muted: #b9c4b5; --line: #37443a; --field: #171f19; --field-line: #71816f; --green: #a5cf9f; --action: #a5cf9f; --on-action: #16251a; --gold: #e5c478; --tint: #2b382d; --warn: #37301f; --warn-text: #f5e6c0; --loss: #f2a48f; --sky1: #26332a; --sky2: #2c3c2f; --hill1: #34483a; --hill2: #3b5440; --hill3: #33493a; --hill4: #2a3d30; --header: #1a221c; --shadow: none }
+html[data-theme] { --mint: var(--green); --glass: var(--card); --bulletin-rule: var(--line); --bulletin-sidebar: var(--card); --bulletin-ink: var(--text); --bulletin-accent: var(--green); --bulletin-cream: var(--text) }
+html[data-theme] body { font-size: 17px; background: var(--bg); color: var(--text) }
+html[data-theme] .orchard:after { display: none }
+html[data-theme] .orchard i { background: var(--leaf); filter: none }
+html[data-theme] .orchard i:nth-child(2n) { background: var(--grain); border-radius: 50% 50% 50% 50%/62% 62% 38% 38%; aspect-ratio: 1/2.3; filter: none }
+html[data-theme] :is(button,input,select) { background: var(--field); border-color: var(--field-line); color: var(--text) }
+html[data-theme] input::placeholder { color: var(--muted) }
+html[data-theme] :is(.bulletin-sidebar,.bulletin-mobile-header,.bulletin-bottom-nav) { background: var(--header); backdrop-filter: none }
+html[data-theme] .bulletin-nav a, html[data-theme] .agri-language-choice select { font-size: 16px !important }
+html[data-theme] .agri-language-choice select { width: 104px }
+html[data-theme] nav a:is([aria-current],:hover), html[data-theme] .moving-tab::before { background: var(--tint) }
+html[data-theme] .bulletin-avatar { background: var(--tint); border-color: var(--line) }
+html[data-theme] .bulletin-brand strong, html[data-theme] .bulletin-brand { color: var(--text) }
+html[data-theme] .bulletin-brand small, html[data-theme] .bulletin-account small { font-size: 13px }
+html[data-theme] .welcome { background: linear-gradient(105deg,var(--sky1),var(--sky2)); border-color: var(--line); box-shadow: none }
+html[data-theme] h1 { font-size: clamp(28px,3.3vw,44px); margin-top: 10px }
+html[data-theme] .motto svg { color: var(--grain) }
+html[data-theme] :is(.date) { color: var(--text); font-size: 15px; text-shadow: none }
+html[data-theme] :is(.bulletin-primary) { background: var(--action); color: var(--on-action); box-shadow: none; font-size: 18px; border-radius: 12px; min-height: 52px }
+html[data-theme] #motion { background: var(--card); height: 44px; padding: 0 }
+html[data-theme] :is(.workspace>section,.bulletin-analysis>section,[id=markets],[id=other-tools],.bulletin-decision) { background: var(--card); border-color: var(--line); box-shadow: var(--shadow); border-radius: 16px }
+html[data-theme] .revenue strong { color: var(--green) }
+html[data-theme] .revenue small { color: var(--text) }
+html[data-theme] .scale { --tone: var(--green) }
+html[data-theme] .receipt { --tone: var(--green) }
+html[data-theme] :is(.ag-field,.bulletin-label,.decision-receipt span,.outlook-row span) { color: var(--text); font-size: 16px }
+html[data-theme] .harvest-field { font-size: 18px }
+html[data-theme] .harvest-field :is(input,select) { min-height: 54px }
+html[data-theme] .unit { top: 15px }
+html[data-theme] :is(.bulletin-muted,[id=available-count],.mobile-date,.decision-small,[id=mobile-ranking] p,.market-date,.bulletin-section-heading span,.recent-sales p,.range-key,[id=market-list] span,.harvest-summary) { font-size: 15px }
+html[data-theme] :is(.recent-sales li,#market-list a) { font-size: 17px }
+html[data-theme] #onion-sample { font-size: 15px; background: var(--warn); color: var(--warn-text); padding: 10px 12px; border-radius: 10px; border: 0 }
+html[data-theme] #market-list a { background: var(--bg); border-color: var(--line) }
+html[data-theme] .filters [aria-pressed=true] { background: var(--tint) }
+html[data-theme] .coin { color: var(--gold) }
+html[data-theme] .bulletin-decision { border: 2px solid var(--green); background: var(--card) }
+html[data-theme] #rec-window { font-size: clamp(24px,2.6vw,34px); color: var(--green); line-height: 1.25 }
+html[data-theme] #rec-distance { color: var(--muted); font-weight: 400 }
+html[data-theme] #rec-net { color: var(--text) }
+html[data-theme] .bulletin-warnings { background: var(--warn); color: var(--warn-text); border-color: var(--line) }
+html[data-theme] .ag-net-track { background: var(--tint) }
+html[data-theme] .ag-net-track i { background: var(--leaf) }
+html[data-theme] .best-today .ag-net-track i { background: var(--green) }
+html[data-theme] .range-track { stroke: var(--line) }
+html[data-theme] .range-interval { stroke: var(--leaf) }
+html[data-theme] .range-today { stroke: var(--grain) }
+html[data-theme] .bulletin-link, html[data-theme] .rank-detail summary { padding: 11px 0 }
+html[data-theme] .bulletin-bottom-nav a { font-size: 13px; color: var(--muted) }
+html[data-theme] .bulletin-bottom-nav a span { font-size: 13px }
+html[data-theme] .bulletin-bottom-nav a[aria-current] { color: var(--green) }
+.theme-switch { min-height: 44px; font-size: 16px; flex: none; white-space: nowrap }
+.theme-switch svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round }
+
+/* Overview */
+html[data-theme] .welcome { order: 0 }
+html[data-theme] .workspace { order: 1 }
+html[data-theme] .bulletin-decision { order: 2 }
+html[data-theme] .bulletin-warnings { order: 3 }
+html[data-theme] .bulletin-analysis { order: 4 }
+html[data-theme] .totals { order: 5 }
+html[data-theme] #markets { order: 6 }
+html[data-theme] #other-tools { order: 8 }
+@media (min-width:941px) {
+  html[data-theme] .growers { max-height: 96%; width: 44% }
+}
+@media (max-width:940px) {
+  .theme-switch span { display: none }
+  .theme-switch { padding: 10px }
+}
+@media (max-width:660px) {
+  html[data-theme] .growers { height: 126px }
+  html[data-theme] .date { display: none }
+  html[data-theme] #planner { order: 1; grid-row: auto }
+  html[data-theme] .totals { grid-row: auto }
+  html[data-theme] #recent { order: 7 }
+  html[data-theme] .bulletin-mobile-header .agri-language-choice select { width: 106px; padding: 6px 4px !important }
+}
+html[data-theme] .motto svg, html[data-theme] h2>.glyph, html[data-theme] .coin, html[data-theme] .welcome .date { display: none }
+html[data-theme=light] .welcome { background: #fafbfa }
+html[data-theme] .welcome { border-radius: 16px }
+html[data-theme] .welcome .growers { left: auto; right: 0; bottom: 0; top: 0; width: 66%; height: 100%; max-height: none; object-fit: cover; -webkit-mask-image: linear-gradient(90deg,transparent,#000 24%); mask-image: linear-gradient(90deg,transparent,#000 24%) }
+html[data-theme=dark] :is(.welcome .growers,.entry-poster .growers) { filter: brightness(.64) }
+html[data-theme] .hello { width: 44%; padding-block: 40px }
+html[data-theme][data-view=index] .entry-main .entry-login .growers { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; right: 0; object-fit: cover; object-position: 50% 62% }
+
+/* Sign in and Register: photo and form */
+html[data-theme] .entry-poster { background: none; border: 0; border-radius: 16px }
+html[data-theme] .entry-poster .poster-copy { position: absolute; left: 0; right: 0; bottom: 0; width: auto; padding: 90px 32px 30px; background: linear-gradient(transparent,#0e1a10d9) }
+html[data-theme] .entry-poster h2 { color: #fff; font-size: clamp(28px,2.9vw,40px); line-height: 1.2 }
+html[data-theme] .entry-signin { background: var(--card); border-color: var(--line); box-shadow: var(--shadow); border-radius: 16px }
+html[data-theme] .entry-signin label, html[data-theme] .entry-signin .bulletin-muted, html[data-theme] :is(.entry-switch,.agri-entry-actions) { color: var(--text); font-size: 17px }
+html[data-theme] .entry-signin input { font-size: 18px; min-height: 54px; color: var(--text) }
+html[data-theme] .entry-signin .input-prefix>span { color: var(--text) }
+html[data-theme] .entry-signin h1 { font-size: clamp(28px,3vw,40px) }
+html[data-theme] .agri-entry-actions .bulletin-label { color: var(--muted); font-size: 15px }
+@media (max-width:940px) {
+  html[data-theme] .welcome .growers { width: 70% }
+}
+@media (max-width:660px) {
+  html[data-theme] .welcome { padding-bottom: 0 }
+  html[data-theme] .hello { width: 100%; padding: 18px 17px 14px }
+  html[data-theme] .welcome .growers { position: static; display: block; width: 100%; height: 116px; object-position: 35% bottom; -webkit-mask-image: none; mask-image: none }
+  html[data-theme] .entry-main .entry-poster { min-height: 210px }
+  html[data-theme] .entry-poster .poster-copy { padding: 60px 17px 16px }
+  html[data-theme] .entry-main .entry-poster h2 { font-size: 24px }
+}
+
+/* Moving leaves and grains */
+@keyframes field-drift {
+  from { transform: translate(-70px,-130px) rotate(-50deg) }
+  to { transform: translate(110px,210px) rotate(200deg) }
+}
+html[data-theme=light] { --leaf: #6fa95b; --grain: #dd9f1c }
+html[data-theme=dark] { --leaf: #6f9c70; --grain: #cf9f45 }
+html[data-theme] .orchard { z-index: 1; pointer-events: none; background: none; opacity: 1 }
+html[data-theme] .orchard i { opacity: .8; width: calc(var(--size)*1.15 + 5px); animation-name: field-drift }
+html[data-theme] .orchard i:nth-child(2n) { opacity: .9; width: calc(var(--size)*.3 + 6px) }
+html[data-theme] .bulletin-main>*:not(.welcome,.workspace), html[data-theme] .workspace>*, html[data-theme] .entry-signin { position: relative; z-index: 2 }
+html[data-theme] .welcome { isolation: auto }
+html[data-theme] .welcome .growers { z-index: 0 }
+html[data-theme] .welcome .hello { position: relative; z-index: 3 }
+html[data-theme] .welcome :is(.date,#motion) { z-index: 3 }
+html[data-theme] .entry-masthead { position: relative; z-index: 2 }
+@media (max-width:660px) {
+  html[data-theme] .orchard i { opacity: .5; width: calc(var(--size)*.8 + 4px) }
+  html[data-theme] .orchard i:nth-child(2n) { opacity: .55; width: calc(var(--size)*.2 + 5px) }
+}
+html[data-theme] :is(label,legend), html[data-theme] .bulletin-inner-page :is(label,legend) { color: var(--text); font-size: 16px }
+html[data-theme] :is(.inner-masthead,.profile-identity) { background: var(--card); border-color: var(--line); border-radius: 16px; box-shadow: var(--shadow); min-height: 132px; isolation: auto }
+html[data-theme] :is(.inner-masthead,.profile-identity)>* { position: relative; z-index: 2 }
+html[data-theme] :is(.inner-masthead,.profile-identity) #motion { position: absolute; z-index: 3 }
+html[data-theme] .page-name p, html[data-theme] #profile-location { font-size: 17px; color: var(--muted) }
+html[data-theme] .inner-masthead time { color: var(--text); font-size: 15px; letter-spacing: 0 }
+html[data-theme] #profile-avatar { border-color: var(--line) }
+html[data-theme] #logout { background: var(--card) }
+html[data-theme] :is(.rank-filter,.rank-register,.rank-brief,.price-controls,.price-report,.evaluation-report,.sale-record-section,.sales-breakdowns>section,.profile-edit-section,.account-removal,.entry-register-form,.bulletin-dialog) { background: var(--card); border-color: var(--line); box-shadow: var(--shadow); border-radius: 16px }
+html[data-theme] :is(.rank-brief) { background: var(--tint) }
+html[data-theme] :is(.price-quote,.evaluation-metrics) { background: var(--tint); border-color: var(--line); border-radius: 12px }
+html[data-theme] :is(.price-quote span) { font-size: 15px; letter-spacing: 0; color: var(--text) }
+html[data-theme] :is(.quote-next span,.quote-next strong) { color: var(--gold) }
+html[data-theme] :is(.quote-range span,.price-chart-key span:nth-child(3)) { color: var(--range) }
+html[data-theme=light] { --range: #5a4fb0 }
+html[data-theme=dark] { --range: #c3bdf5 }
+html[data-theme] .legend-dot.range { background: var(--range) }
+html[data-theme] .price-chart-key { font-size: 15px }
+html[data-theme] .forecast-stat small { color: var(--muted); font-size: 14px }
+html[data-theme] :is(.price-quote p,.forecast-data-note,.price-report-heading>span,.chart-panel-head>span,.sales-group-row small,.entry-row p,td small,.rank-unit,label small) { font-size: 15px; color: var(--muted) }
+html[data-theme] table { font-size: 16px }
+html[data-theme] th { background: var(--tint); color: var(--text); font-size: 14px }
+html[data-theme] tbody tr:hover { background: var(--tint) }
+html[data-theme] :is(.rank-best,.rank-best:hover) { background: var(--tint); box-shadow: inset 4px 0 var(--green) }
+html[data-theme] .rank-unit strong { background: var(--tint); color: var(--gold) }
+html[data-theme] #rank-instruction { color: var(--text); font-size: 16px }
+html[data-theme] .rank-freight { background: none }
+html[data-theme] .horizon-pick>div { background: var(--field); border-color: var(--field-line) }
+html[data-theme] .horizon-pick label:has(:checked) { background: var(--action); color: var(--on-action) }
+html[data-theme] .bulletin-empty { background: var(--tint); color: var(--text); font-size: 16px }
+html[data-theme] .bulletin-secondary { color: var(--green); font-size: 16px; border-radius: 12px }
+html[data-theme] #metric-expenses { color: var(--loss) }
+html[data-theme] :is(.receipt-action button,.mobile-sales-list button,#delete) { color: var(--loss); background: none; border-color: var(--loss); font-size: 15px }
+html[data-theme] .account-removal { background: var(--card); border-color: var(--loss) }
+html[data-theme] .account-removal h2 { color: var(--loss) }
+html[data-theme] .inline-message:not(:empty) { background: var(--warn); color: var(--warn-text) }
+html[data-theme] :is(.market-ledger tr,.mobile-sales-list li) { --x: 0 }
+@media (max-width:940px) {
+  html[data-theme] .market-ledger tr, html[data-theme] .mobile-sales-list li { background: var(--card); border: 1px solid var(--line) }
+  html[data-theme] .market-ledger tr.rank-best { background: var(--tint); border-color: var(--green) }
+  html[data-theme] .market-ledger td[data-label]:before, html[data-theme] .mobile-sales-list p { color: var(--muted); font-size: 14px }
+  html[data-theme] .market-ledger .rank-pos { background: var(--tint) }
+}
+html[data-theme] .input-prefix>span { color: var(--text); border-color: var(--line) }
+html[data-theme] :is(.entry-register-form) { position: relative; z-index: 2 }
+html[data-theme] .entry-row h2 { font-size: 22px }
+html[data-theme] #send_otp { font-size: 15px }
+html[data-theme] :is(.chart-tooltip) { background: var(--card); color: var(--text); border-color: var(--line) }
+html[data-theme][data-view=signup] .entry-poster .growers { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: 45% 62% }
+html[data-theme] .session-center h1 { font-size: 28px; color: var(--text) }
+html[data-theme] :is(#loading-status) { color: var(--text); font-size: 18px }
+html[data-theme] .session-progress { background: var(--line); height: 8px }
+html[data-theme] .session-progress i { background: var(--grain) }
+html[data-theme] .bulletin-brand img { width: 50px; height: 50px; border: 0; border-radius: 0 }
+html[data-theme] .motto { color: var(--green); font-weight: 700; font-size: 23px }
+html[data-theme] .welcome .growers { object-position: 60% 72% !important }
+@media (max-width:940px) {
+  html[data-theme] .bulletin-brand img { width: 36px !important; height: 36px !important; display: block !important }
+  html[data-theme] .motto { font-size: 20px }
+  html[data-theme][data-view=signup] .entry-main .entry-poster { min-height: 190px }
+}
+html[data-theme] .revenue small { display: none }
+@media (max-width:660px) {
+  html[data-view=signup] .agri-entry-actions>a { display: none }
+  html[data-view=signup] .entry-masthead { flex-wrap: nowrap }
+}
+html[data-theme] svg [fill="#293643"] { fill: var(--grain); fill-opacity: .16 }
+html[data-theme] svg [stroke="#365057"] { stroke: var(--line) }
+html[data-theme] svg [fill="#52dcb4"] { fill: var(--green) }
+html[data-theme] svg [stroke="#b7b4ff"] { stroke: var(--range) }
+
+/* Overview: photo, planner and result slip */
+html[data-view=dashboard] { overflow-x: clip }
+html[data-view=dashboard] body { overflow-x: clip }
+html[data-theme][data-view=dashboard] .workspace { display: contents }
+html[data-theme][data-view=dashboard] .bulletin-main { grid-template-columns: repeat(12,minmax(0,1fr)); margin-top: 0; gap: 20px }
+html[data-theme][data-view=dashboard] .bulletin-main>* { grid-column: 1/-1 }
+html[data-theme][data-view=dashboard] .welcome { margin-inline: calc(50% - 50vw); border: 0; border-radius: 0; overflow: hidden; min-height: 0; padding: 0; animation: none; box-shadow: none }
+html[data-theme][data-view=dashboard] .welcome .growers { position: absolute; display: block; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; -webkit-mask-image: none; mask-image: none; filter: none }
+html[data-theme][data-view=dashboard] .welcome :is(.date) { display: none }
+html[data-theme][data-view=dashboard] .welcome::after { content: ""; position: absolute; inset: 0; z-index: 0 }
+html[data-theme][data-view=dashboard] .hello { width: min(92%,1216px); margin: 0 auto; color: #fff; position: relative; z-index: 3 }
+html[data-theme][data-view=dashboard] .welcome h1 { font-size: 24px; letter-spacing: -.01em; margin: 0; color: #fff; text-shadow: 0 1px 10px #0006 }
+html[data-theme][data-view=dashboard] .welcome .motto { font-size: clamp(46px,5.6vw,84px); line-height: 1.08; letter-spacing: -.045em; color: #fff; margin: 6px 0 0; text-shadow: 0 2px 22px #0005; text-wrap: balance }
+html[data-theme][data-view=dashboard] #motion { right: max(4vw,calc((100vw - 1216px)/2)) }
+html[data-theme][data-view=dashboard] #planner { z-index: 3; animation: none }
+html[data-theme][data-view=dashboard] .answer { display: none; gap: 20px; align-items: start }
+html[data-theme][data-view=dashboard] .answer>.side { display: grid; gap: 20px }
+html[data-theme][data-view=dashboard] .bulletin-analysis { gap: 20px; margin: 0 }
+html[data-theme][data-view=dashboard] .totals { grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow) }
+html[data-theme][data-view=dashboard] #market-list { grid-template-columns: repeat(2,1fr) }
+html[data-theme][data-view=dashboard]:has(#recommendation-content:not([hidden])) .answer { display: grid }
+html[data-theme][data-view=dashboard] .slip { filter: drop-shadow(0 6px 16px #1d2b2138); position: relative; z-index: 3 }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) { --text: #1d2b21; --muted: #4d5f52; --line: #c4cec1; --green: #256238; --mint: #256238; display: flex; flex-direction: column; background: #fff; color: #1d2b21; border: 0; border-radius: 0; padding: 24px 28px 42px; animation: none; -webkit-mask: conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%; mask: conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100% }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .decision-main { display: contents }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .decision-top { order: 0; display: block; border-bottom: 1px dashed #98a697; padding-bottom: 12px }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) #rec-window { display: block; font-size: 32px; color: #256238 }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) #rec-distance { color: #4d5f52 }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .why { order: 1; font-size: 17px; font-weight: 700; line-height: 1.5; padding: 12px 0 2px }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .decision-location { order: 2; padding: 10px 0 6px }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) #decision-title { font-size: 36px; line-height: 1.15; color: #1d2b21 }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .decision-receipt { order: 3; display: block; border: 0; padding: 0; margin: 0 }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .decision-receipt>div { display: flex; width: 100%; justify-content: space-between; align-items: baseline; padding: 9px 0; border-top: 1px dashed var(--line) }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .decision-receipt span, html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .bulletin-label { color: #1d2b21; font-size: 17px }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .decision-money { order: 4; text-align: left; display: grid; grid-template-columns: 1fr auto; align-items: baseline; border-top: 2px solid #1d2b21; padding-top: 12px }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) #rec-net { font-size: 34px; color: #1d2b21 }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .decision-money>.decision-small { grid-column: 1/-1; font-size: 16px }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .decision-note { order: 5; margin-top: 10px; font-size: 15px; color: #4d5f52 }
+html[data-theme][data-view=dashboard] #recommendation-content:not([hidden]) .demo { order: 6; margin-top: 10px; font-size: 15px; background: #fff4d6; color: #4f3a08; padding: 8px 12px; border-radius: 6px }
+html[data-theme][data-view=dashboard] .welcome .growers { object-position: 58% 70% !important }
+html[data-theme][data-view=dashboard] .welcome::after { background: linear-gradient(90deg,#1b140c80,#1b140c00 55%) }
+html[data-theme][data-view=dashboard] .hello { padding: 44px 0 48px; display: grid; grid-template-columns: minmax(0,470px) minmax(0,470px); justify-content: space-between; align-items: end; gap: 18px 30px; min-height: 690px }
+html[data-theme][data-view=dashboard] .hello>.head { grid-column: 1/-1; align-self: start }
+html[data-theme][data-view=dashboard] .motto { font-size: clamp(42px,4.4vw,66px) }
+html[data-theme][data-view=dashboard] #planner { padding: 24px 26px }
+html[data-theme][data-view=dashboard] .harvest-sentence { grid-template-columns: 1fr 1fr; gap: 14px }
+html[data-theme][data-view=dashboard] .ag-origin { grid-row: 1; grid-column: 1/-1 }
+html[data-theme][data-view=dashboard] .answer { grid-template-columns: 1fr }
+html[data-theme][data-view=dashboard] .bulletin-analysis { grid-template-columns: 1fr 1fr }
+@media (max-width:940px) {
+  html[data-theme][data-view=dashboard] .bulletin-main { grid-template-columns: minmax(0,1fr); gap: 16px }
+  html[data-theme][data-view=dashboard] .bulletin-main>*, html[data-theme][data-view=dashboard] #markets, html[data-theme][data-view=dashboard] #recent { grid-column: 1/-1 }
+  html[data-theme][data-view=dashboard] .welcome { margin-top: 0; align-items: flex-end }
+  html[data-theme][data-view=dashboard] .welcome .growers { object-position: 66% 70% !important }
+  html[data-theme][data-view=dashboard] .welcome::after { background: linear-gradient(0deg,#1b140ce0,#1b140c59 60%,#1b140c26) }
+  html[data-theme][data-view=dashboard] .hello { display: block; min-height: 0; text-align: left }
+  html[data-theme][data-view=dashboard] .welcome h1 { font-size: 19px }
+  html[data-theme][data-view=dashboard] .welcome .motto { font-size: 36px; max-width: 10em }
+  html[data-theme][data-view=dashboard] #motion { top: 12px }
+  html[data-theme][data-view=dashboard] #planner { margin-top: -62px; padding: 18px 16px; grid-row: auto }
+  html[data-theme][data-view=dashboard] .answer, html[data-theme][data-view=dashboard] .bulletin-analysis { grid-template-columns: minmax(0,1fr) !important }
+  html[data-theme][data-view=dashboard] .totals { grid-template-columns: 1fr 1fr; grid-row: auto }
+  html[data-theme][data-view=dashboard] .welcome { height: auto; display: block; padding: 0 }
+  html[data-theme][data-view=dashboard] .hello { padding: 150px 0 26px }
+  html[data-theme][data-view=dashboard] .hello #planner { margin-top: 16px }
+  html[data-theme][data-view=dashboard] .slip { margin-top: 16px }
+  html[data-theme][data-view=dashboard] .welcome .growers { height: 420px !important }
+  html[data-theme][data-view=dashboard] .welcome { background: var(--bg) }
+  html[data-theme][data-view=dashboard] .welcome::after { height: 420px }
+}
+html[data-theme][data-view=dashboard] #planner, html[data-theme][data-view=dashboard] #recent { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); order: 0 }
+html[data-theme][data-view=dashboard] #recent { padding: 26px; position: relative; z-index: 2 }
+html[data-theme][data-view=dashboard] .bulletin-main>* { order: 0 !important }
+html[data-theme][data-view=dashboard] #planner h2 { color: var(--text) }
+html[data-theme][data-view=dashboard] #planner { box-shadow: 0 18px 50px #1b140c59; border: 0 }
+html[data-theme][data-view=dashboard] .bulletin-analysis { align-items: start }
+html[data-theme][data-view=dashboard] .orchard { z-index: 0 }
+html[data-theme][data-view=dashboard] .welcome { z-index: 1; position: relative }
+html[data-theme][data-view=dashboard] .welcome .growers { animation: none; opacity: 0; transition: opacity 1.4s ease }
+html[data-theme][data-view=dashboard] .welcome .growers.on { opacity: 1 }
+html[data-theme][data-view=dashboard] .welcome .growers.sunrise { object-position: 50% 48% !important }
+html[data-theme][data-view=dashboard] .welcome .growers.market { object-position: 50% 62% !important }
+html[data-theme][data-view=dashboard] .totals { display: none }
+html[data-theme][data-view=dashboard] #recent { grid-column: 1/8 }
+html[data-theme][data-view=dashboard] #markets { grid-column: 8/13 }
+html[data-theme][data-view=dashboard] .sales-line { font-size: 18px; margin: 2px 0 10px; color: var(--muted) }
+html[data-theme][data-view=dashboard] .sales-line strong { color: var(--green); font-size: 30px; letter-spacing: -.03em; margin-right: 8px }
+html[data-theme][data-view=dashboard] #markets .filters { display: none }
+html[data-theme][data-view=dashboard] #markets.many .filters { display: flex }
+html[data-theme][data-view=dashboard] #market-list { display: block }
+html[data-theme][data-view=dashboard] #market-list li+li { border-top: 1px solid var(--line) }
+html[data-theme][data-view=dashboard] #market-list a { justify-content: space-between; padding: 10px 2px; background: none; border: 0; border-radius: 0; font-size: 18px }
+html[data-theme][data-view=dashboard] #market-list a:hover { color: var(--green) }
+html[data-theme][data-view=dashboard] .loss { color: var(--loss) !important }
+@media (max-width:940px) {
+  html[data-theme][data-view=dashboard] :is(#recent,#markets) { grid-column: 1/-1 }
+}
+html[data-theme][data-view=dashboard] .sales-line strong strong, html[data-theme][data-view=dashboard] .sales-line span * { font: inherit; color: inherit; letter-spacing: inherit; margin: 0 }
+html[data-theme][data-view=dashboard] .sales-line>strong * { font-size: inherit; color: inherit }
+html[data-theme][data-view=dashboard] .sales-line span strong { color: var(--text); font-size: 18px; margin: 0; letter-spacing: 0 }
+html[data-theme][data-view=dashboard] #market-list a { grid-template-columns: 1fr auto 18px }
+html[data-theme][data-view=dashboard] #market-list a span { font-size: 15px; margin: 0 }
+html[data-theme][data-view=dashboard]:has(#recommendation-content:not([hidden])) #markets { display: none }
+html[data-theme][data-view=dashboard]:has(#recommendation-content:not([hidden])) #recent { grid-column: 1/-1 }
+html[data-theme][data-view=dashboard] #market-list a { display: flex; align-items: center; gap: 12px; padding-right: 0; min-height: 56px; padding-block: 8px }
+html[data-theme][data-view=dashboard] #market-list a>:is(strong,h3) { flex: 1; margin: 0 }
+html[data-theme][data-view=dashboard] #market-list a>:is(svg,i,b) { position: static; margin: 0; flex: none }
+@media (min-width:661px) {
+  html[data-theme][data-view=dashboard] .welcome .growers.sunrise { transform: scale(1.3); transform-origin: 0 100%; filter: brightness(.9) }
+}
+html[data-theme][data-view=dashboard] .welcome { background: none }
+html[data-theme][data-view=dashboard] .hello { padding-bottom: 132px }
+html[data-theme][data-view=dashboard] .welcome .growers, html[data-theme][data-view=dashboard] .welcome::after { -webkit-mask-image: linear-gradient(#000 calc(100% - 270px),#000000d9 calc(100% - 205px),#00000080 calc(100% - 125px),#0000002e calc(100% - 55px),transparent); mask-image: linear-gradient(#000 calc(100% - 270px),#000000d9 calc(100% - 205px),#00000080 calc(100% - 125px),#0000002e calc(100% - 55px),transparent) }
+html[data-theme][data-view=dashboard] .welcome .growers.field { object-position: 50% 45% !important }
+html[data-theme][data-view=dashboard] .welcome .growers.crop { object-position: 50% 0% !important; filter: brightness(.82) }
+@media (min-width:661px) {
+  html[data-theme][data-view=dashboard] .welcome { margin-bottom: -56px }
+}
+@media (max-width:660px) {
+  html[data-theme][data-view=dashboard] .hello { padding-bottom: 26px }
+  html[data-theme][data-view=dashboard] .welcome .growers, html[data-theme][data-view=dashboard] .welcome::after { height: 470px !important; -webkit-mask-image: linear-gradient(#000 56%,#0008 78%,transparent); mask-image: linear-gradient(#000 56%,#0008 78%,transparent) }
+  html[data-theme][data-view=dashboard] .welcome .growers.field { height: 700px !important; top: -250px; object-position: 66% 50% !important; -webkit-mask-image: linear-gradient(#000 72%,#0008 86%,transparent); mask-image: linear-gradient(#000 72%,#0008 86%,transparent) }
+  html[data-theme][data-view=dashboard] #planner { box-shadow: 0 4px 14px #1b140c2e }
+  html[data-theme][data-view=dashboard] .welcome .growers:not(.field,.crop) { height: 650px !important; top: -180px; -webkit-mask-image: linear-gradient(#000 72%,#0008 86%,transparent); mask-image: linear-gradient(#000 72%,#0008 86%,transparent) }
+  html[data-theme][data-view=dashboard] .welcome .growers.sunrise { object-position: 46% 50% !important; height: 600px !important; top: -130px }
+}
+html[data-theme][data-view=dashboard] .welcome .growers.walk { object-position: 60% 100% !important; filter: brightness(.9) }
+@media (max-width:660px) {
+  html[data-theme][data-view=dashboard] .welcome .growers.walk { height: 470px !important; top: -108px; object-position: 72% 50% !important }
+}
+html[data-theme]:is([data-view=index],[data-view=signup]) { overflow-x: clip }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-shell { width: 100%; max-width: none; margin: 0; padding: 0; gap: 0; display: grid; grid-template-rows: auto 1fr; min-height: calc(100svh); overflow: clip }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-masthead { z-index: 5; padding: 13px max(24px,calc(50% - 608px)); background: var(--card); border-bottom: 1px solid var(--line) }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-main { display: block; width: 100%; max-width: none; margin: 0; padding: 0; position: relative; z-index: 2 }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-login { display: grid; grid-template-columns: minmax(0,1.42fr) minmax(390px,1fr); gap: 0; height: 100%; align-items: stretch; margin: 0 }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-main .entry-poster { position: relative; top: auto; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-main .entry-poster .growers { display: block; position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: var(--pos,50% 50%); filter: var(--tone,none) }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-poster .poster-copy { position: absolute; left: 0; right: 0; bottom: 0; padding: 150px 30% 40px max(24px,calc(50vw - 608px)) }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-poster h2 { color: #fff; font-size: clamp(32px,3.5vw,52px); line-height: 1.12; letter-spacing: -.04em; margin: 0; text-wrap: balance; text-shadow: 0 2px 16px #0006 }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-signin { align-self: center; justify-self: center; width: min(430px,100% - 48px); background: none; border: 0; border-radius: 0; box-shadow: none; padding: 24px 0; margin-right: clamp(0px,3vw,46px) }
+html[data-theme]:is([data-view=index],[data-view=signup]) .orchard { display: none }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-signin h1 { font-size: clamp(34px,3.1vw,46px) }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-poster :is(.growers,.poster-copy) { -webkit-mask-image: linear-gradient(90deg,#000 76%,#000c 84%,#0005 93%,transparent); mask-image: linear-gradient(90deg,#000 76%,#000c 84%,#0005 93%,transparent) }
+@media (max-width:800px),(max-width:1000px) and (orientation:portrait) {
+  html[data-theme]:is([data-view=index],[data-view=signup]) .entry-login { grid-template-columns: 1fr; height: auto; min-height: 0 }
+  html[data-theme]:is([data-view=index],[data-view=signup]) .entry-poster :is(.growers,.poster-copy) { -webkit-mask-image: none; mask-image: none }
+  html[data-theme]:is([data-view=index],[data-view=signup]) .entry-main .entry-poster .growers { object-position: var(--mpos,50% 50%) }
+  html[data-theme]:is([data-view=index],[data-view=signup]) .entry-poster .poster-copy { padding: 90px 20px 52px }
+  html[data-theme]:is([data-view=index],[data-view=signup]) .entry-poster h2 { font-size: clamp(27px,7.4vw,46px) }
+  html[data-theme]:is([data-view=index],[data-view=signup]) .entry-signin { width: min(520px,100% - 40px); margin: -14px auto 0; padding: 0 0 30px; position: relative; z-index: 3 }
+}
+@media (max-width:660px) {
+  html[data-theme]:is([data-view=index],[data-view=signup]) .entry-masthead { padding: 10px 16px }
+}
+html[data-theme=dark]:is([data-view=index],[data-view=signup]) { --tone: brightness(.82); --geru: #6f3415; --rice: #f0dfc0 }
+html { --geru: #a9501f; --rice: #fff3dc }
+
+/* Village strip on Sign in and Register */
+.folk { position: relative; overflow: hidden; background: var(--geru); height: var(--fh); z-index: 3 }
+.folk-still { display: block; width: 100%; height: 100% }
+.folk :is(path,circle) { fill: none; stroke: var(--rice); stroke-linecap: round; stroke-linejoin: round }
+.folk .f { fill: var(--rice); stroke-width: 1 }
+.folk-lane { position: absolute; inset: auto 0 calc(var(--fh)*.035); height: 78px; transform-origin: 0 100%; scale: calc(var(--fn)/176) }
+.folk-move { position: absolute; left: 0; bottom: 0; animation: folk-go var(--trip,60s) linear infinite; will-change: transform }
+.folk-move .w { animation: folk-turn 5s linear infinite }
+@keyframes folk-go {
+  from { transform: translateX(-320px) }
+  to { transform: translateX(calc(100vw*176/var(--fn) + 40px)) }
+}
+@keyframes folk-turn {
+  to { transform: rotate(360deg) }
+}
+@media (prefers-reduced-motion:reduce) {
+  .folk-move { animation: none; left: 36% }
+  .folk-move .w { animation: none }
+}
+html[data-theme]:is([data-view=index],[data-view=signup]) { --fn: 158; --fh: calc(var(--fn)*1px) }
+html[data-theme]:is([data-view=index],[data-view=signup]) #motion { display: grid; position: absolute; right: 16px; left: auto; top: auto; bottom: 14px; z-index: 5; min-height: 0; padding: 0; place-items: center }
+html[data-theme][data-view=index] .entry-login { grid-template-rows: 1fr auto }
+html[data-theme][data-view=index] .folk { grid-column: 1/-1; grid-row: 2 }
+html[data-theme][data-view=signup] .entry-main { display: grid; grid-template-columns: minmax(0,.86fr) minmax(0,1.14fr); gap: 0; align-items: start }
+html[data-theme][data-view=signup] .entry-main .entry-poster { position: sticky; top: 0; height: calc(100svh - 0px); display: flex; flex-direction: column; justify-content: flex-end }
+html[data-theme][data-view=signup] .entry-poster .poster-copy { bottom: var(--fh); padding: 150px 12% 30px max(24px,calc(50vw - 608px)) }
+html[data-theme][data-view=signup] .entry-poster h2 { font-size: clamp(30px,2.9vw,44px) }
+html[data-theme][data-view=signup] .entry-main .entry-poster .growers { height: calc(100% - var(--fh)) }
+html[data-theme][data-view=signup] .entry-register-form { background: none; border: 0; box-shadow: none; border-radius: 0; width: min(600px,100% - 56px); margin: 0 auto; padding: 34px 0 46px }
+html[data-theme][data-view=signup] .registration-title h1 { font-size: clamp(32px,2.9vw,44px) }
+html[data-theme][data-view=signup] .entry-row { display: block }
+html[data-theme][data-view=signup] .entry-actions .bulletin-primary { min-height: 54px; padding-inline: 28px }
+@media (max-width:800px),(max-width:1000px) and (orientation:portrait) {
+  html[data-theme][data-view=index] { --fn: 104 }
+  html[data-theme][data-view=index] .entry-login { grid-template-rows: auto }
+  html[data-theme][data-view=index] .folk { grid-row: auto }
+  html[data-theme][data-view=index] .entry-main .entry-poster { height: clamp(215px,30svh,420px) }
+  html[data-theme][data-view=index] .entry-signin { margin-top: 22px }
+  html[data-theme][data-view=index] .entry-poster .poster-copy { padding-bottom: 18px }
+  html[data-theme][data-view=signup] { --fn: 104 }
+  html[data-theme][data-view=signup] .entry-main { grid-template-columns: 1fr }
+  html[data-theme][data-view=signup] .entry-main .entry-poster { position: relative; height: clamp(300px,42svh,500px) }
+  html[data-theme][data-view=signup] .entry-register-form { width: min(640px,100% - 40px); padding: 24px 0 40px }
+  html[data-theme][data-view=signup] .entry-poster .poster-copy { padding: 70px 20px 16px }
+}
+html[data-theme]:is([data-view=index],[data-view=signup]) { --hh: 78px }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-login { min-height: 0 }
+html[data-theme]:is([data-view=index],[data-view=signup]) #motion { width: 40px !important; height: 40px !important; min-width: 0; font-size: 14px }
+@media (min-width:1600px) {
+  html[data-theme][data-view=index] { --fn: 186 }
+}
+@media (min-width:1850px) {
+  html[data-theme][data-view=index] { --fn: 214 }
+}
+@media (min-width:2200px) {
+  html[data-theme][data-view=index] { --fn: 280 }
+}
+@media (min-width:801px) and (max-height:770px) {
+  html[data-theme]:is([data-view=index],[data-view=signup]) { --fn: 138 }
+  html[data-theme]:is([data-view=index],[data-view=signup]) .entry-signin { padding: 12px 0 }
+  html[data-theme]:is([data-view=index],[data-view=signup]) .entry-signin .entry-form, html[data-theme]:is([data-view=index],[data-view=signup]) .entry-signin .entry-switch { margin-top: 16px }
+}
+@media (min-width:801px) and (orientation:landscape),(min-width:1001px) {
+  html[data-theme][data-view=signup] .entry-masthead { position: sticky; top: 0; min-height: var(--hh); box-sizing: border-box }
+  html[data-theme][data-view=signup] .entry-main .entry-poster { top: var(--hh); height: calc(100svh - var(--hh)) }
+}
+@media (max-width:660px) {
+  html[data-theme][data-view=index] { --fn: 88 }
+  html[data-theme][data-view=index] .entry-main .entry-poster { height: clamp(190px,26svh,300px) }
+  html[data-theme][data-view=index] .entry-signin { margin-top: 16px }
+  html[data-theme][data-view=index] .entry-signin .entry-form { margin-top: 16px }
+  html[data-theme][data-view=index] .entry-poster .poster-copy { padding-bottom: 12px }
+  html[data-theme][data-view=signup] { --fn: 88 }
+  html[data-theme][data-view=signup] .entry-main .entry-poster { height: clamp(270px,37svh,400px) }
+}
+html[data-theme]:is([data-view=index],[data-view=signup]) { --tone: none }
+html[data-theme]:is([data-view=index],[data-view=signup]) .entry-poster .poster-copy { background: linear-gradient(transparent,#1426178c 62%,#142617d6) }
+html[data-theme]:is([data-view=index],[data-view=signup])[data-theme=dark] { --tone: brightness(.84) }
+html[data-theme] { --top: #1f5130; --top2: #173f25; --cream-gold: #f3d98b }
+html[data-theme=dark] { --top: #1d3f29; --top2: #16301f }
+.step-h { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 23px; letter-spacing: -.02em }
+.step-h i { font-style: normal; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: var(--green); font-size: 18px; font-weight: 700 }
+html[data-view=mandis] .rank-lead-note:empty, html[data-view=mandis] .rank-register-heading .glyph { display: none !important }
+html[data-view=mandis] .rank-filter { display: block !important }
+html[data-view=mandis] .rank-filter .rf { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px }
+html[data-view=mandis] #mandis:not(.done) :is(.rank-pos,.rank-gross,.rank-total,.rank-net-cell) { display: none }
+html[data-view=mandis] #mandis.nodist .rank-distance { display: none }
+html[data-view=mandis] #mandis .rank-market strong { font-size: 20px }
+html[data-view=mandis] #mandis .rank-price strong { font-size: 22px }
+html[data-view=mandis] #mandis td small { font-size: 15px }
+html[data-view=mandis] #mandis .rank-freight input { min-height: 50px; width: 150px; font-size: 18px }
+html[data-view=mandis] #mandis :is(th,td).rank-freight { background: none }
+html[data-view=mandis] #mandis .rank-best { background: var(--tint) }
+html[data-view=mandis] #mandis .rank-net-cell strong { font-size: 20px }
+html[data-view=mandis] #calculate-rank-bottom { min-height: 56px; font-size: 18px; padding-inline: 28px }
+html[data-view=forecast] .price-quote { display: none !important }
+html[data-view=forecast] .price-report-grid { display: block }
+html[data-view=forecast] .price-report-heading .glyph { display: none }
+html[data-view=forecast] .evaluation-report>.price-report-heading span, html[data-view=forecast] #chart-empty { display: none }
+html[data-view=forecast] .past-line { font-size: 18px; margin: 2px 0 14px }
+html[data-view=forecast] .past>summary { font-size: 17px; font-weight: 700; color: var(--green); cursor: pointer; min-height: 44px; display: flex; align-items: center }
+html[data-view=forecast] .past[open]>summary { margin-bottom: 12px }
+html[data-view=sales] .sale-record-section .glyph, html[data-view=sales] .sale-record-section .price-report-heading span { display: none !important }
+html[data-view=sales] .sales-group-row { position: relative; padding-bottom: 22px }
+html[data-view=sales] .sales-group-row::before, html[data-view=sales] .sales-group-row::after { content: ""; position: absolute; left: 0; bottom: 10px; height: 7px; border-radius: 4px; background: var(--tint); width: 100% }
+html[data-view=sales] .sales-group-row::after { background: var(--green); width: var(--w,0%) }
+html[data-view=sales] .sales-group-row :is(strong) { font-size: 18px }
+html[data-view=sales] .receipt-action button { font-size: 15px }
+html[data-theme][data-view=profile] .sec { display: flex; gap: 14px; align-items: flex-start }
+html[data-theme][data-view=profile] .sec>svg { width: 46px; height: 46px; padding: 11px; border-radius: 50%; background: var(--tint); color: var(--green); fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none }
+html[data-theme][data-view=profile] .profile-edit-section .glyph { display: none }
+html[data-theme][data-view=profile] .seg { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px }
+html[data-theme][data-view=profile] .seg button { min-height: 54px; padding: 8px 24px; font-size: 18px; border-radius: 12px }
+html[data-theme][data-view=profile] .seg button[aria-pressed=true] { background: var(--action); color: var(--on-action); border-color: var(--action) }
+html[data-theme][data-view=profile] .prefs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 0; background: none; border: 0; box-shadow: none }
+html[data-theme][data-view=profile] .prefs>section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; box-shadow: var(--shadow) }
+html[data-theme][data-view=profile] #profile-language-control { display: none }
+html[data-theme][data-view=profile] .account-removal { border-color: var(--line) }
+@media (max-width:700px) {
+  html[data-view=mandis] .rank-filter .rf { grid-template-columns: 1fr }
+  html[data-view=mandis] #calculate-rank-bottom { width: 100% }
+  html[data-view=sales] #open-sale { width: 100% }
+  html[data-theme][data-view=profile] .prefs { grid-template-columns: 1fr }
+  html[data-theme][data-view=profile] .seg button { flex: 1 }
+}
+html[data-view=profile] .seg button { white-space: nowrap }
+@media (max-width:700px) {
+  html[data-theme][data-view=profile] .seg { gap: 8px }
+  html[data-theme][data-view=profile] .seg button { padding: 8px 6px; font-size: 17px }
+  html[data-view=mandis] #mandis { display: block }
+  html[data-view=mandis] #mandis thead { display: none }
+  html[data-view=mandis] #mandis tbody { display: block }
+  html[data-view=mandis] #mandis tbody tr { display: grid !important; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 14px 16px !important; margin: 0 0 10px; min-height: 0 }
+  html[data-view=mandis] #mandis td { display: block; padding: 0 !important; border: 0 !important; width: auto !important; text-align: left; min-height: 0; grid-column: auto !important; grid-row: auto !important; position: static !important }
+  html[data-view=mandis] #mandis td::before { display: none !important }
+  html[data-view=mandis] #mandis .rank-market { grid-column: 1 !important; grid-row: 1 !important }
+  html[data-view=mandis] #mandis .rank-price { grid-column: 2 !important; grid-row: 1 !important; text-align: right !important }
+  html[data-view=mandis] #mandis .rank-price .rank-cell-stack { align-items: flex-end; text-align: right }
+  html[data-view=mandis] #mandis .rank-freight { grid-column: 1/-1 !important; grid-row: 2 !important; display: flex !important; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px }
+  html[data-view=mandis] #mandis .rank-freight::before { display: block !important; content: attr(data-label); font-size: 16px; color: var(--text); margin: 0 }
+  html[data-view=mandis] #mandis .rank-freight input { width: 132px; margin: 0 }
+  html[data-view=mandis] #mandis .rank-pos { display: none !important }
+  html[data-view=mandis] #mandis.done .rank-gross { display: none }
+  html[data-view=mandis] #mandis.done .rank-total { grid-column: 1/-1 !important; grid-row: 3 !important; display: flex !important; justify-content: space-between; font-size: 16px; margin-top: 8px }
+  html[data-view=mandis] #mandis.done .rank-total::before { display: block !important; content: attr(data-label) }
+  html[data-view=mandis] #mandis.done .rank-net-cell { grid-column: 1/-1 !important; grid-row: 4 !important; display: grid !important; grid-template-columns: 1fr auto; align-items: baseline; border-top: 1px solid var(--line) !important; padding-top: 9px !important; margin-top: 5px }
+  html[data-view=mandis] #mandis.done .rank-net-cell::before { display: block !important; content: attr(data-label); font-weight: 700; font-size: 17px; grid-row: 1 }
+  html[data-view=mandis] #mandis.done .rank-net-cell strong { grid-column: 2; text-align: right }
+  html[data-view=mandis] #mandis.done .rank-net-cell small { grid-column: 1/-1; text-align: right }
+}
+
+/* Top card: answer and picture of the numbers */
+html[data-theme] { --h-bg: linear-gradient(105deg,#e3f0d3,#f7f6dc 58%,#fdf0cf); --h-ink: #1d2b21; --h-soft: #3f5446; --h-lab: #9a4716; --h-key: #1f5a34; --h-line: #cfdcc0; --h-panel: #ffffffc7; --bar: #7fb26b; --bar-top: #e39a22; --a-bg: #a9501f; --a-ink: #fff3dc }
+html[data-theme=dark] { --h-bg: linear-gradient(105deg,#25402d,#2c3a26 60%,#3b3620); --h-ink: #f3f6ee; --h-soft: #d3ddd0; --h-lab: #f0c26e; --h-key: #d8efcf; --h-line: #4a5a48; --h-panel: #141d17b3; --bar: #5f9a5b; --bar-top: #d99a35; --a-bg: #6f3415; --a-ink: #f0dfc0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead { display: grid !important; position: relative; color: var(--h-ink); min-height: 0; overflow: hidden }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead :is(.facts) { display: none !important }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead time { display: none }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead .page-name { grid-column: 1/-1; display: block }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead h1 { color: var(--h-ink); font-weight: 700; margin: 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead .page-name p { color: var(--h-soft); font-size: 16px; margin: 2px 0 0; max-width: none }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead #motion { position: absolute; left: auto; bottom: auto; transform: none !important; z-index: 3 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans p { margin: 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans .lab, html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel .best-l { color: var(--h-lab); font-weight: 700; margin: 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans .big, html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel h2 { display: block; color: var(--h-key); font-weight: 700 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans .sub { color: var(--h-ink); font-size: 18px; line-height: 1.45 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel { display: block; background: none !important; border: 0 !important; box-shadow: none !important; margin: 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel[hidden] { display: none }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead:has(#ranked-panel:not([hidden])) .ans { display: none }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .rank-lead-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; text-align: left; border: 0; padding: 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel #rank-net { color: var(--h-ink); font-size: 30px; letter-spacing: -.03em }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel .net-l { color: var(--h-ink); font-size: 18px }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #rank-difference { flex-basis: 100% }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel :is(#rank-context,#rank-difference,#result) { color: var(--h-soft); font-size: 16px; margin: 3px 0 0; background: none; border: 0; padding: 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz { color: var(--text) }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz h3 { font-size: 16px; margin: 0 0 10px; color: var(--text); letter-spacing: 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz .r { display: grid; grid-template-columns: 118px 1fr auto; gap: 12px; align-items: center; font-size: 16px; padding: 4px 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz .r b { font-weight: 700; min-width: 58px; text-align: right }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz .r i { height: 14px; border-radius: 5px; background: var(--bar); width: max(3px,var(--w)); display: block; transition: width .5s ease }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz .r.top i { background: var(--bar-top) }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz .r.top { font-weight: 700 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz .note { font-size: 15px; color: var(--muted); margin: 10px 0 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .scale { position: relative; height: 122px; margin: 0 34px }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .scale .band { position: absolute; top: 46px; height: 16px; border-radius: 8px; background: #7fb26b73; left: 0; right: 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .scale .m { position: absolute; top: 36px; width: 6px; height: 36px; border-radius: 3px; background: var(--green); transform: translateX(-3px) }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .scale .m.e { background: var(--bar-top) }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .scale .m span { position: absolute; left: 3px; transform: translateX(-50%); white-space: nowrap; font-size: 15px; line-height: 1.2; text-align: center }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .scale .m.l span { top: 42px }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .scale .m.e span { bottom: 40px }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .scale .m b { font-size: 16px }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ends { display: flex; justify-content: space-between; font-size: 15px; margin-top: 6px }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ends b { font-weight: 700 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .stack { display: flex; height: 30px; border-radius: 8px; overflow: hidden; background: var(--bar-top); margin: 2px 0 12px }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .stack i { background: var(--green); width: var(--w); border-right: 3px solid var(--card) }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .lg { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; padding: 5px 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .lg+.lg { border-top: 1px solid var(--line) }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .lg>span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 9px; background: var(--k,transparent) }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .lg strong { font-size: 17px; white-space: nowrap }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .lg :is(strong,strong *) { color: inherit !important; font: inherit; font-weight: 700; letter-spacing: inherit }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #open-sale { margin: 18px 0 0; min-height: 54px; font-size: 18px; padding-inline: 26px; position: static; transform: none }
+@media (max-width:860px) {
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead { grid-template-columns: minmax(0,1fr); padding: 16px 16px 0 }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead .page-name p { display: none }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead h1 { font-size: 20px }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead #motion { top: 9px !important; right: 9px !important }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans, html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel { padding: 10px 0 4px }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans .sub { font-size: 17px }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz { margin: 12px 0 18px; padding: 14px 14px 15px }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz .r { grid-template-columns: 96px 1fr auto; gap: 9px }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .scale { margin: 0 30px }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #open-sale { width: 100%; margin-top: 14px }
+}
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) { --edge: max(4vw,calc((100vw - 1216px)/2)); overflow-x: clip }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) body { overflow-x: clip }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .bulletin-main { margin-top: 0; padding-top: 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .orchard { z-index: 0 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead { margin: 0 calc(50% - 50vw) -46px; border: 0; border-radius: 0; box-shadow: none; background: none !important; padding: 36px var(--edge) 104px; grid-template-columns: minmax(0,1fr) minmax(0,500px); gap: 0 40px; align-items: center; z-index: 1; isolation: isolate }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead .page-name { padding-right: 60px }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead .page-name p { display: none }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead h1 { font-size: 24px; letter-spacing: -.01em }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead #motion { top: 26px !important; right: var(--edge) !important }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans, html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel { padding: 6px 0 10px; align-self: center }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans .big, html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel h2 { font-size: clamp(42px,4.4vw,66px); letter-spacing: -.045em; line-height: 1.06; margin: 4px 0 10px; text-wrap: balance }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans .lab, html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel .best-l { font-size: 20px }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz { background: var(--card); border-radius: 16px; padding: 20px 24px; margin: 14px 0 0; box-shadow: 0 18px 50px #1b140c40 }
+html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead~* { position: relative; z-index: 2 }
+html[data-theme][data-view]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) { --dawn: linear-gradient(#f3c9a0,#f8dfb8 38%,#eef0cf 72%,var(--bg)); --a-ink: #9a4a1c; --a-bg: transparent; --h-ink: #2b2218; --h-soft: #4a3b2a; --h-lab: #8a3d10; --h-key: #1f5130 }
+html[data-theme][data-view]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead { padding-bottom: calc(max(112px,8vw) + 38px); margin-bottom: -22px }
+html[data-theme][data-view]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .art { display: block; position: absolute; left: calc(-1*var(--edge)); right: calc(-1*var(--edge)); bottom: 18px; height: max(112px,8vw); margin: 0; z-index: -1; opacity: .9 }
+html[data-theme=dark][data-view]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) { --dawn: linear-gradient(#5a3b26,#46402a 40%,#24331f 74%,var(--bg)); --a-ink: #e0a878; --h-ink: #fdf3e2; --h-soft: #eadcc6; --h-lab: #f6c987; --h-key: #fff }
+@media (max-width:940px) {
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead { grid-template-columns: minmax(0,1fr); padding: 20px 4vw 34px; margin-bottom: -6px }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead h1 { font-size: 19px }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead #motion { top: 12px !important; right: 4vw !important }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans .big, html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel h2 { font-size: 38px }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans .lab, html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel .best-l { font-size: 18px }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .ans, html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) #ranked-panel { padding: 14px 0 6px }
+  html[data-theme]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .viz { padding: 16px; box-shadow: 0 4px 14px #1b140c2e }
+  html[data-theme][data-view]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead { padding-bottom: 104px }
+  html[data-theme][data-view]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .art { height: 84px; bottom: 10px }
+}
+@media (min-width:1600px) {
+  html[data-view=sales] { --py: 60% }
+}
+html[data-theme] .art { display: block; position: absolute; left: 0; right: 0; bottom: 18px; height: max(112px,8vw); margin: 0; z-index: -1; opacity: .9; background: var(--a-ink); -webkit-mask: var(--art) 50% 100%/auto 100% repeat-x; mask: var(--art) 50% 100%/auto 100% repeat-x }
+
+/* Village drawings */
+.art-mandis { --art: url(assets/art/mandis.svg) }
+.art-outlook { --art: url(assets/art/outlook.svg) }
+.art-sales { --art: url(assets/art/sales.svg) }
+.art-profile { --art: url(assets/art/profile.svg) }
+html[data-theme][data-view]:is([data-view=mandis],[data-view=forecast],[data-view=sales]) .inner-masthead { background: var(--dawn) !important }
+html[data-theme][data-view=profile] .profile-identity { --edge: max(4vw,calc((100vw - 1216px)/2)); --dawn: linear-gradient(#f3c9a0,#f8dfb8 38%,#eef0cf 72%,var(--bg)); --a-ink: #9a4a1c; margin: 0 calc(50% - 50vw) -22px; padding: 34px var(--edge) calc(max(112px,8vw) + 34px); border: 0; border-radius: 0; box-shadow: none; background: var(--dawn); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 22px 20px; color: #2b2218; isolation: isolate; z-index: 1; position: relative }
+html[data-theme=dark][data-view=profile] .profile-identity { --dawn: linear-gradient(#5a3b26,#46402a 40%,#24331f 74%,var(--bg)); --a-ink: #e0a878; color: #fdf3e2 }
+html[data-theme][data-view=profile] { overflow-x: clip }
+html[data-theme][data-view=profile] .orchard { z-index: 0 }
+html[data-theme][data-view=profile] .bulletin-main { margin-top: 0; padding-top: 0 }
+html[data-theme][data-view=profile] .profile-identity~* { position: relative; z-index: 2 }
+html[data-theme] #profile-avatar { width: 92px; height: 92px; border-radius: 50%; font-size: 32px; background: var(--card); color: var(--green); border: 3px solid #ffffff80 }
+html[data-theme] .profile-identity h1 { font-size: clamp(30px,3.4vw,46px); margin: 0; color: inherit; line-height: 1.15 }
+html[data-theme] .profile-identity .lab { margin: 0; font-size: 18px; font-weight: 700; color: #8a3d10 }
+html[data-theme=dark] .profile-identity .lab { color: #f6c987 }
+html[data-theme] #profile-location { font-size: 18px; color: inherit; margin: 2px 0 0 }
+html[data-theme] .facts { grid-column: 1/-1; display: grid; grid-template-columns: repeat(3,1fr); background: var(--card); color: var(--text); border-radius: 16px; box-shadow: 0 10px 30px #1b140c26 }
+html[data-theme] .facts[hidden] { display: none }
+html[data-theme] .facts p { margin: 0; padding: 18px 26px }
+html[data-theme] .facts p+p { border-left: 1px solid var(--line) }
+html[data-theme] .facts span { display: block; font-size: 16px; color: var(--muted) }
+html[data-theme] .facts strong { font-size: 28px; letter-spacing: -.03em; color: var(--green) }
+@media (max-width:700px) {
+  html[data-theme][data-view=profile] .profile-identity { padding: 20px 4vw 104px; grid-template-columns: 1fr auto; gap: 16px 10px }
+  html[data-theme] #profile-avatar { width: 64px; height: 64px; font-size: 23px }
+  html[data-theme][data-view=profile] .profile-heading { grid-column: 1/-1 }
+  html[data-theme][data-view=profile] #logout { justify-self: start }
+  html[data-theme] .facts { grid-template-columns: 1fr 1fr }
+  html[data-theme] .facts p { padding: 12px 16px }
+  html[data-theme] .facts p:first-child { grid-column: 1/-1; border-bottom: 1px solid var(--line) }
+  html[data-theme] .facts p:nth-child(2) { border-left: 0 }
+  html[data-theme] .facts strong { font-size: 23px }
+  html[data-theme] .art { height: 84px; bottom: 10px }
+}
+
+/* Farmer information */
+html[data-theme] .viz h2 { font-size: 17px; margin: 0 0 10px; color: var(--text); letter-spacing: 0 }
+html[data-theme] .viz .note.old { background: var(--warn); color: var(--warn-text); padding: 9px 12px; border-radius: 10px; font-size: 16px }
+html[data-theme] .viz .lot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 700 }
+html[data-theme] .viz .lot input { width: 130px; min-height: 46px; margin: 0; font-size: 18px }
+html[data-theme] .viz .lot-effect { margin: 8px 0 0; font-size: 17px; font-weight: 700; line-height: 1.4 }
+html[data-theme] .viz .lot-effect:empty { display: none }
+html[data-theme] .viz[hidden] { display: none }
+html[data-theme] .viz .lg { margin: 0 }
+html[data-theme] .viz .lg[hidden] { display: none }
+html[data-theme] .viz .kept { --k: var(--green) }
+html[data-theme] .viz .spent { --k: var(--bar-top) }
+html[data-theme] .viz .stack.empty { background: var(--tint) }
+html[data-theme] .viz .scale .m b { display: block }
+html[data-theme] .plan-link { display: inline-flex; align-items: center; min-height: 50px; margin-top: 16px; padding: 8px 22px; border-radius: 12px; background: var(--action); color: var(--on-action); font-size: 18px; font-weight: 700; text-decoration: none }
+html[data-theme] .plan-link[hidden] { display: none }
+
+/* Opening screen */
+html[data-theme][data-view=loading] .session-center { position: fixed; inset: 0; max-width: none; width: auto; margin: 0; padding: 20px; display: grid; place-content: center; justify-items: center; text-align: center; z-index: 2; background: radial-gradient(circle at 50% 42%,#fdf3d3 0,#f4f7ee00 46%) }
+html[data-theme=dark][data-view=loading] .session-center { background: radial-gradient(circle at 50% 42%,#33351f 0,#161f1900 46%) }
+.opening .logo { width: clamp(170px,24vw,230px); display: block; margin: auto }
+html[data-theme] .opening h1 { font-size: clamp(34px,5vw,46px); letter-spacing: -.04em; margin: 14px 0 0; color: var(--text) }
+.opening .tag { color: var(--green); font-size: 20px; font-weight: 700; margin: 2px 0 0 }
+.opening .status { font-size: 18px; font-weight: 700; color: var(--muted); margin: 0 }
+.opening[hidden] { display: none }
+html[data-theme] .opening[hidden]~#loading-status { position: static; width: auto; height: auto; clip: auto; clip-path: none; margin: 0; font-size: 20px; white-space: normal }
+.opening .p { transform-origin: 32px 34px; animation: petal-open .5s cubic-bezier(.2,1.5,.5,1) both }
+.d1 { animation-delay: 35ms }
+.d2 { animation-delay: 70ms }
+.d3 { animation-delay: 105ms }
+.d4 { animation-delay: 140ms }
+.d5 { animation-delay: 175ms }
+.d6 { animation-delay: 210ms }
+.d7 { animation-delay: 245ms }
+.d8 { animation-delay: 280ms }
+.opening .spin { transform-origin: 32px 34px; animation: wheel-turn 18s linear infinite }
+.opening .back { animation-direction: reverse; animation-duration: 14s }
+.opening .field { transform-origin: 32px 37px; animation: field-grow .45s ease-out both }
+.opening .road { stroke-dasharray: 5.5 4.5; animation: road-move .8s linear infinite }
+.opening .track { width: min(78vw,340px); height: 46px; margin: 30px auto 10px; position: relative; overflow: hidden; border-bottom: 7px solid #3d463f; border-radius: 0 0 4px 4px }
+.opening .cart { position: absolute; bottom: 0; left: 0; width: 40px; height: 40px; animation: cart-roll 1.9s linear infinite }
+.opening .cart svg { display: block; animation: wheel-turn .7s linear infinite }
+@keyframes petal-open {
+  from { transform: scale(0); opacity: 0 }
+}
+@keyframes wheel-turn {
+  to { transform: rotate(360deg) }
+}
+@keyframes field-grow {
+  from { transform: scaleY(0) }
+}
+@keyframes road-move {
+  to { stroke-dashoffset: -10 }
+}
+@keyframes cart-roll {
+  from { transform: translateX(-44px) }
+  to { transform: translateX(344px) }
+}
+@media (prefers-reduced-motion:reduce) {
+  .opening *, .folk-move { animation: none !important }
+  .opening .cart, .folk-move { left: 40% }
+}
+html[data-theme] .folk-still { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0 }
+html[data-theme=dark] .folk { filter: brightness(.68) }
+html[data-theme] .scenes { display: contents }
+html[data-theme][data-view=index] { --pos: 42% 50%; --mpos: 45% 62% }
+html[data-theme][data-view=signup] { --pos: 66% 50%; --mpos: 62% 74% }
+html[data-theme] nav a.moving-tab[aria-current] { background: none }
+html[data-theme] #ranked-panel #rank-per-kg { flex-basis: 100%; color: var(--h-ink); font-size: 18px; font-weight: 700; margin: 2px 0 0 }
+html[data-theme] #top-answer span { display: inline-block; margin-right: .3em }
+html[data-theme][data-view=mandis] #mandis th.rank-freight { background: var(--tint) }
+html[data-theme] .viz .stack.empty i { display: none }
+html[data-theme] .viz .loss { color: var(--loss) !important }
+html[data-theme][data-view=dashboard]:has(#recommendation-content:not([hidden])) .hello { align-items: start }
+html[data-theme] .visually-hidden:not(#loading-status) { position: absolute !important }
+html[data-theme] .rank-lead-value[hidden] { display: none !important }
+.folk-move { animation-delay: -14s }
+html[data-theme] .bulletin-brand strong { white-space: nowrap }
+html[data-theme] .viz .lg>span { padding-left: 21px; text-indent: -21px }
+@media (max-width:700px) {
+  html[data-theme][data-view=profile] #logout { grid-column: 1/-1 }
+  html[data-theme][data-view=forecast] .viz .scale { margin: 0 44px }
+}
+@media (max-width:380px) {
+  html[data-theme] .bulletin-mobile-header .bulletin-brand { gap: 6px }
+  html[data-theme] .bulletin-mobile-header .bulletin-brand strong { font-size: 17px }
+  html[data-theme] .bulletin-mobile-header .agri-language-choice select { width: 90px }
+  html[data-theme] .bulletin-mobile-header>div { gap: 6px }
+}
+html[data-theme] #other-tools :is(input,select) { background: var(--field); border: 1px solid var(--field-line); color: var(--text); font-size: 17px; min-height: 50px }
+html[data-theme] #other-tools label { color: var(--text); font-size: 16px }
+html[data-theme] #other-tools summary { font-size: 17px; color: var(--green) }
+html[data-theme] #quote-board article { background: var(--tint); border: 0; color: var(--text) }
+html[data-theme] #quote-board :is(article span,article strong) { color: var(--text) }
+html[data-theme] #quote-board article small { color: var(--muted); font-size: 15px }
+html[data-theme] .advisor-trip { border-color: var(--line) }
+html[data-theme] .advisor-answer { background: var(--tint); color: var(--text); border-color: var(--line) }
+html[data-theme] .advisor-answer :is(h3,p) { color: var(--text) }
+html[data-theme] #feed-status { color: var(--muted); font-size: 16px }
+html[data-theme] .viz .lg>span { flex: 1; min-width: 0 }
+html[data-theme][data-view=profile] #logout { margin: 0 }
+html[data-theme] #ranked-panel { scroll-margin-top: 90px }
+@media (max-width:940px) {
+  html[data-theme] .market-ledger tbody tr:hover:not(.rank-best) { background: var(--card) }
+}
+html[data-theme] nav a:not([aria-current]):hover { background: none; color: var(--green); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px }

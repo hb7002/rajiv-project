@@ -1,0 +1,335 @@
+@font-face{font-family:Manrope;src:url(assets/fonts/manrope/Manrope_400Regular.ttf);font-display:swap}
+@font-face{font-family:Manrope;src:url(assets/fonts/manrope/Manrope_700Bold.ttf);font-weight:700;font-display:swap}
+:root{
+ color-scheme:dark;--bg:#071417;--text:#f2fcf9;--mint:#78edc4;--gold:#ffda85;--muted:#abc2c2;
+ --line:#ffffff1e;--glass:linear-gradient(120deg,#163336ed,#101e2af5);
+ --bulletin-rule:var(--line);--bulletin-sidebar:#11282c;--bulletin-ink:var(--text);--bulletin-accent:var(--mint);
+ --forest:#125346;--bulletin-cream:var(--text);--display:Manrope,"Agri Devanagari",sans-serif;
+ --gap:18px;--pad:clamp(16px,2vw,26px);--edge:max(4vw,calc((100vw - 1216px)/2));
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:98px}
+body{margin:0;font:15px/1.5 Manrope,"Agri Devanagari",sans-serif;color:var(--text);background:var(--bg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.orchard{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(60% 75% at 6% 30%,#0b483f99,transparent),radial-gradient(55% 70% at 95% 60%,#1c265b80,transparent),#060f15}
+.orchard:after{content:"";position:absolute;inset:0;background:radial-gradient(#9dfed515 1px,transparent 1.5px) 0 0/28px 28px}
+.orchard i{position:absolute;border-radius:100% 0 100% 0;width:var(--size);aspect-ratio:1;background:linear-gradient(45deg,#10747755,#7bffcb88);animation:drift 17s infinite alternate ease-in-out;filter:blur(2px)}
+.orchard i:nth-child(3n){background:linear-gradient(45deg,#d88f3544,#ffce7077);filter:blur(5px)}
+@keyframes drift{from{transform:translate(-27px,-90px) rotate(-40deg)}to{transform:translate(55px,140px) rotate(190deg)}}
+h1,h2,h3,p,ul{margin:0}
+ul{list-style:none;padding:0}
+h2{font-size:clamp(20px,2vw,25px);letter-spacing:-.04em;display:flex;align-items:center;gap:10px;line-height:1.25}
+a,button,select,summary{cursor:pointer}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit;background:#08191ee6;border:1px solid #b8e7dd38;border-radius:11px;padding:11px 13px;min-height:44px}
+button,.shortcuts a{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:700}
+button:disabled{opacity:.6;cursor:wait}
+input,select{width:100%}
+input::placeholder{color:#99b1b2}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden],.publication-note,.bulletin-mobile-header,.bulletin-bottom-nav,.harvest-summary,#mobile-date{display:none!important}
+.visually-hidden,.skip-link:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.skip-link:focus{position:fixed;z-index:50;top:0;left:0;background:var(--bg);padding:14px}
+.glyph,nav svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+h2 .glyph{color:var(--mint);width:24px;height:24px}
+.bulletin-sidebar,.bulletin-mobile-header,.bulletin-bottom-nav{display:flex;position:sticky;inset:0 0 auto;z-index:9;padding:14px var(--edge);align-items:center;justify-content:space-between;gap:14px;background:#071419e8;backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.bulletin-sidebar>div:first-child{display:contents}
+.bulletin-brand,.bulletin-nav,.bulletin-nav a,.bulletin-account,.filters,.section-head,.shortcuts,.date,.welcome-tag{display:flex;align-items:center;gap:10px}
+.bulletin-brand img{width:43px;height:43px;border-radius:13px;border:1px solid #8dffd339}
+.bulletin-brand strong{display:block;line-height:1.15;font-size:23px;letter-spacing:-1px}
+.brand-dot{color:var(--gold)}
+.bulletin-brand small,.bulletin-account small{display:block;font-size:11px;line-height:1.4;color:var(--muted)}
+.bulletin-account{font-size:14px;max-width:178px}
+.bulletin-avatar{border:1px solid #9dffde44;color:var(--mint);border-radius:50%;width:43px;height:43px;display:grid;place-items:center;font-weight:700;background:#204641;flex-shrink:0}
+.bulletin-nav{gap:4px}
+.bulletin-nav a{padding:11px 16px;font-size:14px;border-radius:30px;font-weight:700;color:var(--muted)}
+nav a:is([aria-current],:hover){color:var(--mint);background:#75ffce15}
+body[data-page=dashboard] .bulletin-main{max-width:1216px;margin:26px auto 56px;width:92%;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+.welcome{position:relative;isolation:isolate;border-radius:26px;border:1px solid #87fcca42;overflow:hidden;background:radial-gradient(ellipse at 80% 76%,#c4a0419c,transparent 40%),linear-gradient(110deg,#0a282c 5%,#0c433e 55%,#177b6c);box-shadow:0 16px 54px #030c1122}
+.hello{padding:30px 4%;width:59%}
+.welcome-tag,.date{font-size:12px;font-weight:700;letter-spacing:.02em;color:#ceeee1;gap:8px}
+.welcome-tag i{height:7px;width:7px;border-radius:50%;background:#8fffbe;box-shadow:0 0 10px #73ffad}
+.seeds{margin:9px 0 5px;width:min(372px,100%);aspect-ratio:920/220;position:relative;color:var(--mint)}
+.seeds span{font-size:clamp(34px,5vw,74px);font-weight:700;letter-spacing:-.06em;line-height:1.1}
+.seeds canvas{position:absolute;inset:0;width:100%;height:100%}
+.seeds.ready span{visibility:hidden}
+h1{font-size:clamp(23px,2.35vw,34px);letter-spacing:-.05em;line-height:1.25}
+.motto{color:#c9f4e0;font-size:16px;margin-top:3px;position:relative;display:inline-block}
+.motto svg{position:absolute;bottom:-7px;width:61%;height:9px;right:-4px;color:#ffcc68}
+.shortcuts{margin-top:24px;flex-wrap:wrap}
+.shortcuts a,.gold,.bulletin-primary{padding:13px 21px;border-radius:30px;font-size:14px}
+.gold,.bulletin-primary{background:linear-gradient(110deg,#ffdf85,#ffb95e);border:0;color:#222317;box-shadow:0 4px 18px #df993423}
+.shortcuts a{background:#06171a70;border:1px solid #d7fff645}
+.date{position:absolute;right:74px;top:22px;text-shadow:0 1px 6px #041313}
+.date .glyph{width:16px}
+#motion{position:absolute;top:10px;right:14px;border-radius:50%;width:44px;background:#05181470}
+.fields,.growers{position:absolute;z-index:-1;bottom:-1px;right:0;pointer-events:none}
+.fields{width:100%;height:100%}
+.growers{width:51%;right:2%;max-height:85%;object-fit:contain;object-position:center bottom}
+.totals,.workspace,.bulletin-analysis,.harvest-sentence,#market-list{display:grid;gap:var(--gap)}
+.totals{grid-template-columns:1.32fr repeat(3,1fr)}
+.tile,.workspace>section,.bulletin-analysis>section,#markets,#other-tools,.bulletin-decision,.bulletin-warnings{background:var(--glass);border:1px solid var(--line);border-radius:21px;padding:var(--pad);box-shadow:inset 0 1px #ffffff05,0 10px 32px #0001}
+.tile{position:relative;display:grid;gap:5px;align-content:center;padding:20px 23px;--tone:var(--mint)}
+.tile>i,.circle,.tile>b,.coin{border-radius:50%;display:grid;place-items:center;width:36px;height:36px;color:var(--tone,var(--mint));background:color-mix(in srgb,currentColor 12%,transparent);font-style:normal}
+.tile>i{border-radius:12px;margin-bottom:3px}
+.tile>b{position:absolute;right:17px;top:21px;background:transparent;color:var(--muted);transform:rotate(-40deg)}
+.tile span,.tile small,.bulletin-muted,#available-count,.mobile-date,.decision-small,#mobile-ranking p,.market-date,.bulletin-section-heading span{color:var(--muted);font-size:13px}
+.tile strong{font-size:clamp(24px,2.2vw,31px);letter-spacing:-.04em;line-height:1.2}
+.tile small{margin-left:4px}
+.scale{--tone:#acbfff}
+.receipt{--tone:#f6b3a1}
+.revenue{background:linear-gradient(125deg,#1c5048,#103134);grid-template-columns:1fr auto;gap:10px 0}
+.wallet{grid-column:2;grid-row:1/3;width:clamp(45px,5.5vw,75px);align-self:center}
+.revenue strong{display:block;margin-top:6px;color:var(--mint)}
+.revenue small{color:#c8eee0;font-weight:700;margin-left:0}
+#sales-status{grid-column:1/-1}
+.workspace,.bulletin-analysis{grid-template-columns:minmax(0,1.52fr) minmax(0,1fr)}
+.harvest-sentence{grid-template-columns:.87fr 1.25fr 1fr;gap:12px;margin:21px 0 16px}
+.ag-field,#advisor label{color:#c2d9d7;font-size:13px;font-weight:700}
+.harvest-field{position:relative;margin-top:7px;font-size:15px;color:var(--text)}
+.quantity-field input{padding-right:48px}
+.unit{position:absolute;right:13px;top:12px;color:var(--muted)}
+#calculate-button{width:100%;margin-bottom:10px}
+#onion-sample{background:none;border:none;padding:0;font-size:13px;color:var(--gold);margin:4px 0 0}
+#setup-error{color:var(--gold);margin-top:9px}
+#setup-error button{margin-left:12px}
+.section-head{justify-content:space-between;flex-wrap:wrap}
+.recent-sales li{display:flex;gap:11px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);font-size:14px}
+.coin{flex:none;font-weight:700;color:var(--gold);font-size:18px}
+.recent-sales li:last-child{border:0;padding-bottom:0}
+.recent-sales p{font-size:12px;color:var(--muted);margin-top:4px}
+.recent-net{margin-left:auto;color:var(--mint);text-align:right}
+.filters{margin-left:auto;gap:6px}
+.filters label{position:relative}
+.filters label svg{position:absolute;left:11px;top:13px;width:17px}
+.filters input{padding-left:36px}
+.filters button{padding:10px}
+.filters [aria-pressed=true]{color:var(--mint);background:#194d44}
+#market-list{grid-template-columns:repeat(auto-fit,minmax(min(162px,100%),1fr));margin-top:19px;gap:12px}
+#market-list a{display:grid;border:1px solid var(--line);border-radius:14px;padding:16px;background:#06171b65}
+#market-list a:after{content:"↗";color:var(--mint);grid-area:1/2;text-align:right}
+#market-list span{grid-column:1/-1;color:var(--muted);font-size:12px;margin-top:7px}
+#market-list.compact{grid-template-columns:1fr}
+#market-list.compact a{display:flex;gap:12px;align-items:center}
+#market-list.compact span{margin:0 0 0 auto;text-align:right}
+#other-tools{order:0;margin:0}
+#other-tools #advisor{background:transparent}
+#advisor :is(input,select),#quote-board article{background:#08191e;color:var(--text);border-color:var(--line)}
+#quote-board small{color:var(--muted)}
+#advisor .advisor-answer{color:var(--text)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--gold);padding:16px 20px;border-radius:16px;z-index:10;color:#091313}
+
+.bulletin-decision{background:linear-gradient(110deg,#0f463e,#132d36);outline:none}
+.decision-top,.decision-main,.decision-receipt,.bulletin-section-heading,.ag-ranking-heading,.outlook-row,.forecast-band>div{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.decision-top,.bulletin-link,.rank-detail summary,.best-today,.mobile-net,#runner-up,.range-key span:first-child{color:var(--mint);font-weight:bold}
+.decision-main{margin:22px 0;align-items:flex-start}
+.decision-money{text-align:right}
+.bulletin-label,.decision-receipt span,.outlook-row span{display:block;color:#c1dcd7;font-size:14px}
+#decision-title,#rec-net{font-size:clamp(30px,3.6vw,53px);letter-spacing:-.045em}
+#rec-net,#rec-window,.is-stale,.range-key span:last-child,.bulletin-warnings h2{color:var(--gold)}
+.decision-receipt,.outlook-row,#mobile-ranking li{padding:16px 0;border-top:1px solid var(--line)}
+.decision-receipt strong,.outlook-row b{font-size:20px}
+.bulletin-warnings{background:#322d21;color:#ffefcc}
+.bulletin-warnings ul{list-style:disc;margin:8px 0 0 22px}
+.bulletin-section-heading{margin-bottom:12px}
+.ag-ranking-heading{font-weight:700;gap:10px;font-size:16px}
+.mobile-net{margin-left:auto;font-size:18px}
+#mobile-ranking p,.ag-net-track,.outlook-difference,.ranking-note{margin:8px 0}
+.ag-net-track{height:6px;border-radius:8px;background:#ffffff16;overflow:hidden}
+.ag-net-track i{display:block;height:100%;background:#91bcb8;border-radius:inherit}
+.best-today .ag-net-track i{background:var(--mint)}
+.bulletin-table-wrap{overflow:auto}
+table{border-collapse:collapse;font-size:13px}
+td,th{padding:10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.market-date{display:block}
+.bulletin-outlook .bulletin-muted{margin-bottom:15px}
+.net-range-plot{width:100%;display:block;stroke-width:4;stroke-linecap:round}
+.range-track{stroke:#536269}
+.range-interval{stroke:#98ffe661;stroke-width:9}
+.range-expected{stroke:var(--mint)}
+.range-today{stroke:var(--gold)}
+.range-key{font-size:13px}
+.bulletin-link{display:inline-block;margin-top:10px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still){scroll-behavior:smooth}
+ a,button{transition:transform .2s,border-color .2s,filter .2s}
+}
+@media(hover:hover){.tile:hover,.shortcuts a:hover,button:hover,#market-list a:hover{border-color:#80fdd0a6;transform:translateY(-2px);filter:brightness(1.12)}}
+.still *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.orchard i{animation:none}}
+@media(max-width:1120px){
+ .bulletin-nav a{padding:9px}
+ .bulletin-account>span:last-child{display:none}
+ .tile{padding:17px}
+ .wallet{width:45px}
+ .workspace{grid-template-columns:1.4fr 1fr}
+ .recent-sales li{gap:8px;font-size:13px}
+ .harvest-sentence{grid-template-columns:1fr 1fr}
+ .ag-origin{grid-row:1;grid-column:1/-1}
+}
+@media(max-width:940px){
+ :root{--gap:13px}
+ .bulletin-sidebar{display:none}
+ .bulletin-mobile-header,.bulletin-bottom-nav{display:flex!important}
+ .bulletin-mobile-header>div{display:flex;align-items:center;gap:8px}
+ .bulletin-bottom-nav{position:fixed;inset:auto 0 0;padding:7px 1% calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);gap:0}
+ .bulletin-bottom-nav a{display:grid;justify-items:center;gap:4px;font-size:11px;padding:6px 1px;text-align:center;border-radius:10px;flex:1}
+ body[data-page=dashboard] .bulletin-main{margin:16px auto 116px}
+ .workspace,.bulletin-analysis{grid-template-columns:1fr}
+ .totals{grid-template-columns:1fr 1fr}
+ .wallet{width:54px}
+ .shortcuts a,.gold{padding:12px;font-size:13px}
+ .harvest-sentence{grid-template-columns:.85fr 1.2fr 1fr}
+ .ag-origin{grid-area:auto}
+ .fields{height:80%}
+ .growers{right:0;width:47%}
+ .date{font-size:11px;right:67px}
+ .tile:not(.revenue){grid-template-columns:auto 1fr;align-items:center;column-gap:12px}
+ .tile i{grid-row:1/3}
+}
+@media(max-width:660px){
+ :root{--gap:12px}
+ html{scroll-padding-top:82px}
+ .bulletin-mobile-header{padding-block:10px;gap:6px}
+ .bulletin-brand img{width:32px;height:32px}
+ .bulletin-brand{gap:6px}
+ .bulletin-brand strong{font-size:19px}
+ .bulletin-avatar{width:36px;height:36px;font-size:12px}
+ .bulletin-mobile-header .agri-language-choice select{width:78px}
+ .hello{padding:19px 17px 0;width:100%}
+ .welcome{padding-bottom:clamp(136px,41vw,200px)}
+ .seeds{width:min(89%,314px);margin:12px 0 6px}
+ .welcome-tag{font-size:11px}
+ .motto{font-size:14px}
+ .date{right:auto;left:18px;top:auto;bottom:15px;font-size:10px;max-width:80px}
+ .date .glyph,.shortcuts svg{display:none}
+ .shortcuts{gap:8px;margin-top:19px}
+ .shortcuts>*{flex:1 1 auto}
+ .growers{width:78%;height:clamp(130px,40vw,196px);right:1%;object-position:right bottom}
+ .fields{height:47%;width:146%}
+ #motion{right:7px;top:6px}
+ .tile,.tile:not(.revenue){display:flex;flex-direction:column;align-items:flex-start;padding:14px;gap:6px;border-radius:16px}
+ .tile>b{top:11px;right:9px}
+ .tile span,.tile small{font-size:12px}
+ .tile strong{font-size:clamp(17px,4.9vw,24px)}
+ .wallet{width:38px;height:38px;align-self:flex-start}
+ .revenue strong{margin-top:7px}
+ .revenue small{display:none}
+ .tile>div{margin-top:auto}
+ .harvest-sentence{grid-template-columns:1fr 1fr;margin-top:14px}
+ .ag-origin{grid-row:1;grid-column:1/-1}
+ .harvest-field{font-size:16px}
+ .harvest-field :is(input,select){padding-left:9px}
+ .harvest-summary:not([hidden]){display:flex!important;width:100%;justify-content:space-between;margin-top:14px;font-size:13px}
+ .harvest-summary span{color:var(--mint)}
+ .harvest-strip[data-collapsed=true] form{display:none}
+ .filters{width:100%;margin-top:5px}
+ .filters label{flex:1}
+ .decision-money{text-align:left}
+ .decision-receipt>div{display:flex;width:100%;justify-content:space-between;gap:10px}
+ .decision-receipt strong,.ag-ranking-heading,.mobile-net{font-size:15px}
+ #market-list{grid-template-columns:1fr 1fr;gap:8px}
+ #market-list a{padding:11px;font-size:13px}
+ .toast{width:90%}
+}
+@media(max-width:365px){
+ .bulletin-brand img,.coin{display:none}
+ .tile{padding:10px!important}
+ .tile strong{font-size:16px}
+ .shortcuts>*{font-size:12px!important;padding:10px!important}
+ .harvest-sentence{grid-template-columns:1fr}
+}
+
+@media(max-width:660px){
+ .workspace{display:contents}
+ #planner{grid-row:2}
+ .totals{grid-row:3}
+ #recent{order:2}
+ #markets{order:1}
+ #other-tools{order:3}
+ .harvest-field{height:auto}
+}
+@media(min-width:661px){.harvest-field{height:auto}}
+@media(max-width:480px){
+ .date{max-width:66px}
+ .seeds span{font-size:clamp(33px,13vw,56px)}
+}
+@media(min-width:941px) and (max-width:1100px){
+ .bulletin-nav a{gap:5px;font-size:13px;padding:9px 7px}
+}
+html:is([lang=hi],[lang=mr]) .shortcuts{gap:6px}
+html:is([lang=hi],[lang=mr]) .shortcuts>*{padding-inline:13px}
+/* Keep the shell in place while the next screen arrives. */
+@keyframes page-in {
+  from {opacity:0;transform:translateY(10px)}
+  to {opacity:1;transform:none}
+}
+@keyframes card-in {
+  from {opacity:0;transform:translateY(13px) scale(.987)}
+  to {opacity:1;transform:none}
+}
+@keyframes chart-in {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes bar-in {from{transform:scaleX(0)}}
+@keyframes marker-in {
+  from {transform:translateX(var(--nav-offset)) scaleX(var(--nav-scale))}
+  to {transform:none}
+}
+@keyframes mark-in {
+  from {opacity:0;transform:translateY(5px) scale(.88)}
+  to {opacity:1;transform:none}
+}
+@keyframes route-in {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes poster-in {from{opacity:0;transform:translateY(12px)}}
+:root{--arrival:cubic-bezier(.22,.76,.26,1)}
+.loading-landscape svg{width:100%;max-height:53vh;display:block}
+.loading-landscape{opacity:.76}
+.session-progress i{background:linear-gradient(90deg,#eca344,#ffdf90)}
+.session-center .session-mark{display:inline-flex}
+:where(.bulletin-nav,.bulletin-bottom-nav) a[aria-current]{position:relative;isolation:isolate}
+nav a[aria-current].moving-tab{background:none}
+.moving-tab::before{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:#75ffce15;transform-origin:left center
+}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition {navigation:auto}
+ ::view-transition-group(root){animation-duration:130ms}
+ ::view-transition-old(root){animation:fade-old 130ms ease-out both;mix-blend-mode:normal;z-index:1}
+ ::view-transition-new(root){animation:none;mix-blend-mode:normal}
+ @keyframes fade-old{to{opacity:0}}
+ html:not(.still) :is(.bulletin-inner-page .bulletin-main,.entry-main,.session-center,.welcome){
+   animation:page-in .34s var(--arrival) backwards
+ }
+ html:not(.still) .tile{animation:card-in .35s var(--arrival) backwards;animation-delay:var(--delay,55ms)}
+ .tile:nth-child(2){--delay:110ms}
+ .tile:nth-child(3){--delay:165ms}
+ .tile:nth-child(4){--delay:220ms}
+ html:not(.still) .workspace{animation:page-in .34s 155ms var(--arrival) backwards}
+ html:not(.still) .moving-tab::before{animation:marker-in .34s var(--arrival) backwards}
+ html:not(.still) .growers{animation:poster-in .48s 60ms var(--arrival) backwards}
+ html:not(.still) .field-reveal{animation:page-in .31s var(--arrival) backwards}
+ html:not(.still) .field-reveal .ag-net-track i{transform-origin:left;animation:bar-in .5s .08s var(--arrival) backwards}
+ html:not(.still) .field-chart-reveal #price-plot polyline{stroke-dasharray:1;animation:route-in .68s ease-in-out backwards}
+ html:not(.still) .field-chart-reveal #price-plot :is(polygon,circle,polyline ~ line){animation:fade-details .3s .52s ease-out backwards}
+ @keyframes fade-details{from{opacity:0}}
+
+ html:not(.still) .historical-chart[open] canvas{animation:chart-in .8s .04s cubic-bezier(.29,.59,.33,1) both}
+ html:not(.still) .bulletin-dialog[open]{animation:page-in .23s var(--arrival)}
+ html:not(.still) .session-mark{animation:mark-in .42s var(--arrival) backwards}
+ html:not(.still) .ag-routeDraw{stroke-dasharray:1;animation:route-in .82s .05s ease-out backwards}
+ html:not(.still) .bulletin-primary:active,html:not(.still) .gold:active{transform:scale(.98)}
+}
+html.still .moving-tab::before{animation:none}
+html.still::view-transition-group(root),html.still::view-transition-old(root),html.still::view-transition-new(root){animation-duration:0s}
+@media(prefers-reduced-motion:reduce){
+ .loading-publication .loading-landscape{display:block}
+ *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+@media(max-width:940px){
+ html:not(.still) .workspace{animation:none}
+ html:not(.still) .workspace>section{animation:page-in .34s 80ms var(--arrival) backwards}
+}
+@media(max-width:660px){
+ .loading-landscape{bottom:10%}
+ .entry-poster .growers{pointer-events:none}
+}

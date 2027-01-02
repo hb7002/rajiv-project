@@ -1,0 +1,64 @@
+@font-face{font-family:"Agri Devanagari";src:url("assets/fonts/noto-devanagari/NotoSansDevanagari-Regular.ttf") format("truetype");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Agri Devanagari";src:url("assets/fonts/noto-devanagari/NotoSansDevanagari-Bold.ttf") format("truetype");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Agri Eczar";src:url("assets/fonts/eczar/Eczar_400Regular.ttf") format("truetype");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Agri Eczar";src:url("assets/fonts/eczar/Eczar_700Bold.ttf") format("truetype");font-weight:600 900;font-display:swap}
+html:is([lang=hi],[lang=mr]){--bulletin-sans:Manrope,"Agri Devanagari","Nirmala UI",Mangal,sans-serif;--display:Fraunces,"Agri Eczar","Agri Devanagari",serif}
+html:is([lang=hi],[lang=mr]) :is(h1,h2,h3,.bulletin-label,.bulletin-kicker,.bulletin-brand small,.scene-title,.scene-caption,.bulletin-page button,.bulletin-auth button){letter-spacing:normal;line-height:1.35}
+html:is([lang=hi],[lang=mr]) :is(input,select,textarea,button){font-family:var(--bulletin-sans)}
+html:is([lang=hi],[lang=mr]) :is(.decision-location h2,.bulletin-ready h2,.registration-title h1,.entry-signin h1){overflow-wrap:anywhere}
+.bulletin-sidebar>.agri-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
+.agri-entry-actions{display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.agri-language-choice{display:inline-flex;align-items:center;gap:7px;min-width:0;margin:0;flex:none}
+.agri-language-caption{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.agri-language-choice select{font:700 13px/1.4 Manrope,"Agri Devanagari","Nirmala UI",Mangal,sans-serif!important;width:92px;max-width:100%;min-height:44px;padding:6px 8px!important;border:1px solid var(--bulletin-rule);border-radius:9px;background:var(--bulletin-sidebar);color:var(--bulletin-ink)}
+.agri-language-choice select:focus-visible{outline:2px solid var(--bulletin-accent);outline-offset:2px}
+#profile-language-control .agri-language-choice select{width:140px}
+#profile-language-control .agri-language-caption{position:static;width:auto;height:auto;margin:0;clip-path:none;white-space:normal}
+#profile-location{color:#536156}
+.harvest-field{flex:0 0 44px;height:44px}
+#advisor :is(input,select),.feed-picker select{height:auto;min-height:44px}
+#advisor :is(label,button),.feed-picker,.advisor-answer,.agri-header-actions{overflow-wrap:anywhere}
+#advisor :is(form,.advisor-grid,.advisor-trip,.advisor-answer),#other-tools,.feed-picker,.bulletin-main{min-width:0;max-width:100%}
+html:is([lang=hi],[lang=mr]) .bulletin-sidebar .bulletin-nav a{font-size:13px;padding-inline:9px;gap:5px}
+@media(max-width:1280px) and (min-width:801px){
+  .agri-header-actions .bulletin-account>span:last-child{display:none}
+  .bulletin-sidebar{gap:10px;padding-inline:20px}
+}
+@media(max-width:800px){
+  .bulletin-mobile-header>div{display:flex;align-items:center;gap:8px;min-width:0}
+  .bulletin-mobile-header .agri-language-choice select{width:82px;min-height:44px}
+  .bulletin-mobile-header .bulletin-brand{flex-shrink:1}
+  .bulletin-mobile-header #mobile-date{display:none}
+  .bulletin-mobile-header .bulletin-avatar{flex:none}
+  .entry-masthead{gap:10px;flex-wrap:wrap}
+  .agri-entry-actions{gap:8px}
+  .agri-entry-actions .bulletin-label{display:none}
+  #advisor{padding:14px;margin:14px 0}
+  #advisor .advisor-grid,#advisor .advisor-trip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+  #advisor .advisor-grid label,#advisor .advisor-trip label{min-width:0}
+  #advisor .advisor-trip label:first-child,#advisor .advisor-grid button,#advisor .advisor-trip button{grid-column:1/-1}
+  #advisor .advisor-grid input,#advisor .advisor-grid select,#advisor .advisor-trip input,#advisor .advisor-trip select{font-size:16px}
+  #advisor :is(button,summary),#other-tools>summary{white-space:normal;overflow-wrap:anywhere}
+  #advisor button,#add-trip,#other-tools>summary{min-height:44px}
+  .bulletin-main :is(.bulletin-primary,.bulletin-secondary){white-space:normal;overflow-wrap:anywhere}
+  .bulletin-bottom-nav a{min-width:0;min-height:48px;gap:2px}
+  .bulletin-bottom-nav a span{white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.25}
+  .profile-language,.account-removal,.profile-identity{flex-wrap:wrap}
+  .profile-heading{min-width:0;overflow-wrap:anywhere}
+  .price-control-form,.rank-filter{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .price-control-form>label:first-child,.price-control-form>button{grid-column:1/-1}
+  .price-control-form fieldset{grid-column:1/-1;min-width:0}
+  .price-report-heading,.rank-register-heading,.bulletin-section-heading{flex-wrap:wrap}
+  .register-table{max-width:100%;overflow-x:auto}
+}
+@media(max-width:390px){
+  #advisor .advisor-grid{grid-template-columns:minmax(0,1fr)}
+  .entry-masthead .bulletin-brand small{font-size:10px;max-width:160px}
+  .agri-entry-actions{margin-left:auto}
+  .decision-receipt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .profile-identity h1{font-size:clamp(24px,7vw,29px)}
+  .bulletin-bottom-nav a span{font-size:10px}
+}
+.horizon-pick label[hidden]{display:none!important}
+.horizon-pick>div:has(#csv-one-day:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}
+.horizon-pick>div:has(#csv-one-day[hidden])>label:nth-child(2){border-left:0}

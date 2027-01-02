@@ -1,24 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-view="dashboard">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#fcf9ef">
+  <meta name="theme-color" content="#256238">
   <title>Overview · AgriRoute</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="bulletin.css">
-<link rel="stylesheet" href="harvest-route.css">
-<link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/marigold.svg" type="image/svg+xml">
   <link rel="stylesheet" href="advisor.css">
+<link rel="stylesheet" href="i18n.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="design.css">
+<script src="theme.js"></script>
+<script defer src="names.js"></script>
+<script defer src="i18n.js"></script>
+<script defer src="summary.js"></script>
 <script defer src="app.js"></script>
+<script defer src="orchard.js"></script>
 </head>
 <body class="bulletin-page" data-page="dashboard">
+  <div class="orchard" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <aside class="bulletin-sidebar">
     <div>
       <a href="dashboard.html" class="bulletin-brand">
-        <img src="assets/route-mark.svg" alt="" width="28" height="28">
-        <span><strong>AgriRoute<span class="brand-dot">.</span></strong><small>Good harvests go further.</small></span>
+        <img src="assets/marigold.svg" alt="" width="28" height="28">
+        <span><strong>AgriRoute</strong><small>Mandi wahi, jo kamai de sahi</small></span>
       </a>
       <nav class="bulletin-nav" aria-label="Main navigation">
         <a href="dashboard.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg><span>Overview</span></a>
@@ -28,7 +34,7 @@
       </nav>
       <div class="publication-note">
         <span class="bulletin-label" id="lot-label">Market coverage</span>
-        <strong id="lot-title">Onion CSV example</strong>
+        <strong id="lot-title">Onion market</strong>
         <p id="lot-description">Loading supported markets…</p>
       </div>
     </div>
@@ -40,21 +46,140 @@
 
   <header class="bulletin-mobile-header">
     <a href="dashboard.html" class="bulletin-brand">
-      <img src="assets/route-mark.svg" alt="" width="26" height="26">
-      <strong>AgriRoute<span class="brand-dot">.</span></strong>
+      <img src="assets/marigold.svg" alt="" width="26" height="26">
+      <strong>AgriRoute</strong>
     </a>
     <div><time id="mobile-date"></time><a href="profile.html" class="bulletin-avatar" id="mobile-avatar" aria-label="My profile">AR</a></div>
   </header>
 
   <main class="bulletin-main" id="main-content">
-    <header class="bulletin-masthead">
-      <div>
-        <h1 id="greeting">Namaskar, farmer.</h1>
-        <p class="market-context">Market prices · Selling &amp; planting decisions</p>
+
+    <header class="welcome">
+      <div class="scenes" aria-hidden="true">
+        <img class="growers on" src="assets/photos/bullock-cart.webp" srcset="assets/photos/bullock-cart-small.webp 1100w, assets/photos/bullock-cart.webp 2000w" sizes="100vw" alt="" fetchpriority="high">
+        <img class="growers sunrise" data-src="assets/photos/sunrise-field" alt="">
+        <img class="growers walk" data-src="assets/photos/farmer-walking" alt="">
       </div>
-      <time id="bulletin-date"></time>
+      <div class="hello">
+        <div class="head"><h1 id="greeting">Namaskar, farmer.</h1><p class="motto">Sell where it pays.</p></div>
+    <section class="harvest-strip" id="planner" aria-label="Harvest details" data-collapsed="false">
+      <h2>Onion sale planner</h2>
+      <button id="harvest-summary" type="button" class="harvest-summary" aria-controls="recommend" aria-expanded="true" hidden>Your harvest <span>Edit</span></button>
+      <form id="recommend" class="bulletin-harvest-form">
+        <div class="harvest-sentence">
+          <label class="ag-field ag-origin">Origin village<div class="harvest-field village-field"><select name="village_id" required><option value="">Loading villages…</option></select></div></label>
+          <label class="ag-field">Quantity<div class="harvest-field quantity-field"><input name="quantity_kg" type="number" min="0.01" max="100000" step="any" required placeholder="e.g. 500" inputmode="decimal"><span class="unit">kg</span></div></label>
+          <label class="ag-field">Vehicle<div class="harvest-field vehicle-field"><select name="vehicle_type" required><option value="">Loading vehicles…</option></select></div></label>
+        </div>
+        <button type="submit" class="bulletin-primary" id="calculate-button" disabled>Show where to sell</button>
+      </form>
+      <p class="bulletin-muted">Transport and mandi charges are deducted automatically.</p>
+      <div id="setup-error" class="bulletin-notice" role="alert" hidden><span id="setup-error-text"></span><button type="button" class="bulletin-secondary" id="retry-setup">Retry</button></div>
+    <p id="onion-sample" role="note">Demo data · Check local prices and costs before selling.</p>
+    </section>
+        <div class="slip">
+      <section class="bulletin-decision" id="recommendation-content" tabindex="-1" hidden aria-label="Selling recommendation">
+        <div class="decision-top">
+          <strong id="rec-window">Recommendation</strong>
+          <span id="rec-distance"></span>
+        </div>
+        <div class="decision-main">
+          <div class="decision-location">
+            <p class="bulletin-label" id="rec-market-label">Recommended mandi</p>
+            <h2 id="decision-title">—</h2>
+
+          </div>
+          <div class="decision-money">
+            <p class="bulletin-label" id="rec-net-label">Estimated net today</p>
+            <strong id="rec-net">—</strong>
+            <p class="decision-small" id="rec-price-date"></p>
+            <p id="runner-up" class="decision-small" hidden></p>
+          </div>
+        </div>
+        <div class="decision-receipt" id="decision-receipt">
+          <div><span>Gross sale today</span><strong id="rec-gross">—</strong></div>
+          <div><span>Transport estimate</span><strong id="rec-freight">—</strong></div>
+          <div><span id="other-deductions-label">Other deductions</span><strong id="rec-other">—</strong></div>
+        </div>
+        <p class="why" id="rec-why"></p>
+        <p class="decision-note" id="advice" aria-live="polite"></p>
+        <p class="demo" id="rec-demo">Demo data · Check local prices and costs before selling.</p>
+      </section>
+        </div>
+      </div>
     </header>
 
+    <section class="answer" aria-label="Recommendation details">
+      <div class="side">
+    <section id="warnings-panel" class="bulletin-warnings" hidden aria-label="Data warnings">
+      <h2>Before you decide</h2>
+      <ul id="advice-warnings"></ul>
+    </section>
+
+    <div class="bulletin-analysis" id="ranking-panel" hidden>
+      <section class="bulletin-ranking">
+        <div class="bulletin-section-heading">
+          <h2>Mandi ranking</h2>
+          <span>Net today · fresh prices first</span>
+        </div>
+        <ul class="bulletin-mobile-ledger ag-ranking-list" id="mobile-ranking" aria-label="Mandi net revenue comparison"></ul>
+        <details class="rank-detail"><summary>View full cost table</summary><div class="bulletin-table-wrap"><table id="ranking" aria-label="Mandi net revenue comparison"></table></div></details>
+        <p class="bulletin-muted ranking-note">Total deductions include estimated transport and market charges. Stale prices are not used for advice.</p>
+        <a class="bulletin-link" href="mandis.html">Compare manual freight rates →</a>
+      </section>
+      <section class="bulletin-outlook">
+        <div class="bulletin-section-heading"><h2>Sell now or wait?</h2></div>
+        <p class="bulletin-muted">Best fresh estimates · Not guaranteed</p>
+        <div id="outlook-content" hidden>
+          <div class="outlook-row"><div><strong>Sell today</strong><span id="today-market"></span></div><b id="today-net">—</b></div>
+          <div id="outlook-week" hidden>
+            <div class="outlook-row"><div><strong>After 7 days</strong><span id="week-market"></span></div><b id="week-net">—</b></div>
+            <div class="forecast-band">
+              <div><span>7-day net range</span><strong id="week-range">—</strong></div>
+              <svg viewBox="0 0 280 36" class="net-range-plot" role="img" aria-label="Seven-day estimate range compared with today's estimated net return">
+                <line class="range-track" x1="4" x2="276" y1="17" y2="17"></line>
+                <line id="range-interval" class="range-interval" x1="4" x2="4" y1="17" y2="17"></line>
+                <line id="range-expected" class="range-expected" x1="4" x2="4" y1="7" y2="27"></line>
+                <line id="range-today" class="range-today" x1="4" x2="4" y1="7" y2="27"></line>
+              </svg>
+              <div class="range-key"><span>■ Expected</span><span>■ Today</span></div>
+            </div>
+            <p class="outlook-difference" id="outlook-difference"></p>
+          </div>
+          <p id="week-unavailable" class="bulletin-muted" hidden>No sufficiently recent seven-day forecast is available.</p>
+        </div>
+        <p id="outlook-empty" class="bulletin-muted" hidden>No fresh market estimates are available.</p>
+        <a id="onion-outlook" href="forecast.html" class="bulletin-link">Open price analysis →</a>
+      </section>
+    </div>
+      </div>
+    </section>
+
+    <section id="recent">
+      <div class="section-head"><h2>Recent sales</h2><a class="circle" href="sales.html" aria-label="View sales records →"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+      <p class="sales-line"><strong id="metric-revenue">—</strong> <span><b id="metric-quantity">—</b> <span>kg sold in</span> <b id="metric-sales">—</b> <span>sales</span></span></p>
+      <p id="totals" class="visually-hidden" aria-live="polite"></p>
+      <p id="sales-status" role="status" hidden></p>
+      <ul id="recent-sales" class="recent-sales" aria-label="Recent recorded sales"><li>Loading recorded sales…</li></ul>
+
+    </section>
+
+    <section id="markets">
+      <div class="section-head">
+        <h2>Onion markets</h2>
+        <span id="available-count"></span><span id="market-total" hidden></span>
+        <div class="filters">
+          <label><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M18 10a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0m-2 6 5 5"/></svg><input id="market-search" type="search" placeholder="Search mandis" aria-label="Search mandis"></label>
+          <button aria-label="Grid view" aria-pressed="true" id="grid-view"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg></button>
+          <button aria-label="List view" aria-pressed="false" id="list-view"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+        </div>
+      </div>
+      <ul id="market-list"><li>Loading supported markets…</li></ul>
+      <p id="no-match" role="status" hidden>No matching mandis.</p>
+    </section>
+
+    <details id="other-tools">
+      <summary>Other crops, trader offers and planting dates</summary>
     <section id="advisor" class="advisor-box">
       <div class="advisor-heading"><h2>Plan your sale</h2><a href="mandis.html">All mandi prices →</a></div>
       <p id="feed-status" role="status">Checking reported prices…</p>
@@ -90,122 +215,7 @@
         </details>
       </div>
     </section>
-    <details class="csv-example"><summary>Onion transport calculator · example CSV data</summary>
-    <section class="harvest-strip" aria-label="Harvest details" data-collapsed="false">
-      <button id="harvest-summary" type="button" class="harvest-summary" aria-controls="recommend" aria-expanded="true" hidden>Your harvest <span>Edit</span></button>
-      <form id="recommend" class="bulletin-harvest-form">
-        <div class="harvest-sentence">
-          <div class="lot-brand"><span class="lot-sprout" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9m0 7C6 16 3 12 3 7c5 0 9 2 9 8m0-3c0-6 4-9 9-9 0 5-3 9-9 10"/></svg></span><div><strong>Your harvest</strong><span>Sale inputs</span></div></div>
-          <label class="ag-crop">Crop<span class="ag-crop-value">Onion</span></label>
-          <label class="ag-field">Quantity<div class="harvest-field quantity-field"><input name="quantity_kg" type="number" min="0.01" max="100000" step="any" required placeholder="e.g. 500" inputmode="decimal"><span class="unit">kg</span></div></label>
-          <label class="ag-field ag-origin">Origin village<div class="harvest-field village-field"><select name="village_id" required><option value="">Loading villages…</option></select></div></label>
-          <label class="ag-field">Vehicle<div class="harvest-field vehicle-field"><select name="vehicle_type" required><option value="">Loading vehicles…</option></select></div></label>
-        </div>
-        <button type="submit" class="bulletin-primary" id="calculate-button" disabled>Show where to sell</button>
-      </form>
-      <p class="bulletin-muted">This separate calculator uses local example CSVs and estimated vehicle costs.</p>
-      <div id="setup-error" class="bulletin-notice" role="alert" hidden><span id="setup-error-text"></span><button type="button" class="bulletin-secondary" id="retry-setup">Retry</button></div>
-    </section>
-
-    <div class="bulletin-lead" id="lead">
-      <section class="bulletin-ready" id="advice-empty">
-        <p class="bulletin-kicker">From farm to market</p>
-        <h2>Good harvests<br>go further.</h2>
-        <p>Compare your harvest across mandis to find the best estimated return, after transport and market costs.</p>
-        <div class="available-markets">
-          <div><h3>Markets available for comparison</h3><span id="available-count"></span></div>
-          <ul id="market-list"><li>Loading supported markets…</li></ul>
-        </div>
-      </section>
-
-      <section class="bulletin-decision" id="recommendation-content" hidden aria-label="Selling recommendation">
-        <div class="decision-top">
-          <strong id="rec-window">Recommendation</strong>
-          <span id="rec-distance"></span>
-        </div>
-        <div class="decision-main">
-          <div class="decision-location">
-            <p class="bulletin-label" id="rec-market-label">Recommended mandi</p>
-            <h2 id="decision-title">—</h2>
-
-          </div>
-          <div class="decision-money">
-            <p class="bulletin-label" id="rec-net-label">Estimated net today</p>
-            <strong id="rec-net">—</strong>
-            <p class="decision-small" id="rec-price-date"></p>
-            <p id="runner-up" class="decision-small" hidden></p>
-          </div>
-        </div>
-        <div class="decision-receipt" id="decision-receipt">
-          <div><span>Gross sale today</span><strong id="rec-gross">—</strong></div>
-          <div><span>Transport estimate</span><strong id="rec-freight">—</strong></div>
-          <div><span id="other-deductions-label">Other deductions</span><strong id="rec-other">—</strong></div>
-        </div>
-        <p class="decision-note" id="advice" aria-live="polite"></p>
-      </section>
-      <figure class="bulletin-art">
-        <div class="route-scene"><img src="assets/route-journey.svg" alt="Illustrated journey from a field through transport to a market" width="860" height="392"><span class="scene-title">The harvest route</span><div class="scene-caption"><span>Field <i></i> Transport <i></i> Market</span><span>Illustrated journey · not a map</span></div></div>
-        <figcaption><span id="art-caption">Farm-to-market journey · Illustration</span><strong id="art-lot"></strong></figcaption>
-      </figure>
-    </div>
-
-    <section id="warnings-panel" class="bulletin-warnings" hidden aria-label="Data warnings">
-      <h2>Before you decide</h2>
-      <ul id="advice-warnings"></ul>
-    </section>
-
-    <div class="bulletin-analysis" id="ranking-panel" hidden>
-      <section class="bulletin-ranking">
-        <div class="bulletin-section-heading">
-          <h2>Mandi ranking</h2>
-          <span>Net today · fresh prices first</span>
-        </div>
-        <ul class="bulletin-mobile-ledger ag-ranking-list" id="mobile-ranking" aria-label="Mandi net revenue comparison"></ul>
-        <details class="rank-detail"><summary>View full cost table</summary><div class="bulletin-table-wrap"><table id="ranking" aria-label="Mandi net revenue comparison"></table></div></details>
-        <p class="bulletin-muted ranking-note">Total deductions include estimated transport and market charges. Stale prices are not used for advice.</p>
-        <a class="bulletin-link" href="mandis.html">Open mandi ranking →</a>
-      </section>
-      <section class="bulletin-outlook">
-        <div class="bulletin-section-heading"><h2>Sell now or wait?</h2></div>
-        <p class="bulletin-muted">Best fresh estimates · Not guaranteed</p>
-        <div id="outlook-content" hidden>
-          <div class="outlook-row"><div><strong>Sell today</strong><span id="today-market"></span></div><b id="today-net">—</b></div>
-          <div id="outlook-week" hidden>
-            <div class="outlook-row"><div><strong>After 7 days</strong><span id="week-market"></span></div><b id="week-net">—</b></div>
-            <div class="forecast-band">
-              <div><span>7-day net range</span><strong id="week-range">—</strong></div>
-              <svg viewBox="0 0 280 36" class="net-range-plot" role="img" aria-label="Seven-day estimate range compared with today's estimated net return">
-                <line class="range-track" x1="4" x2="276" y1="17" y2="17"></line>
-                <line id="range-interval" class="range-interval" x1="4" x2="4" y1="17" y2="17"></line>
-                <line id="range-expected" class="range-expected" x1="4" x2="4" y1="7" y2="27"></line>
-                <line id="range-today" class="range-today" x1="4" x2="4" y1="7" y2="27"></line>
-              </svg>
-              <div class="range-key"><span>■ Expected</span><span>■ Today</span></div>
-            </div>
-            <p class="outlook-difference" id="outlook-difference"></p>
-          </div>
-          <p id="week-unavailable" class="bulletin-muted" hidden>No sufficiently recent seven-day forecast is available.</p>
-        </div>
-        <p id="outlook-empty" class="bulletin-muted" hidden>No fresh market estimates are available.</p>
-        <a href="forecast.html" class="bulletin-link">Open price analysis →</a>
-      </section>
-    </div>
-
-    <figure class="bulletin-mobile-calc-art" id="mobile-calc-art" hidden>
-      <img src="assets/route-journey.svg" alt="Agricultural transport illustration" width="1200" height="896" loading="lazy">
-      <figcaption>Farm-to-market journey · Illustration</figcaption>
-    </figure>
-
     </details>
-    <footer class="bulletin-sales" aria-label="Recorded sales summary"><div class="ag-sales-head"><h2>Recorded sales</h2><span>Completed transactions</span></div>
-      <div class="sales-meter"><span class="bulletin-label">Recorded net revenue</span><strong id="metric-revenue">—</strong></div>
-      <div class="sales-meter"><span class="bulletin-label">Total sold</span><strong><span id="metric-quantity">—</span><small> kg</small></strong></div>
-      <div class="sales-meter"><span class="bulletin-label">Recorded sales</span><strong id="metric-sales">—</strong></div>
-      <a href="sales.html" class="bulletin-link">View sales records →</a>
-      <ul id="recent-sales" class="recent-sales" aria-label="Recent recorded sales"><li>Loading recorded sales…</li></ul>
-      <p id="sales-status" class="bulletin-muted" hidden></p>
-      <p id="totals" class="visually-hidden" aria-live="polite"></p>
-    </footer>
   </main>
 
   <nav class="bulletin-bottom-nav" aria-label="Mobile navigation">

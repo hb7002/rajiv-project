@@ -1,19 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-view="signup">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fcf9ef">
+<meta name="theme-color" content="#256238">
 <title>Create account · AgriRoute</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="bulletin.css">
-<link rel="stylesheet" href="harvest-route.css">
-<link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/marigold.svg" type="image/svg+xml">
+<link rel="stylesheet" href="i18n.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="design.css">
+<script src="theme.js"></script>
+<script defer src="names.js"></script>
+<script defer src="i18n.js"></script>
+<script defer src="summary.js"></script>
 <script defer src="app.js"></script>
+<script defer src="orchard.js"></script>
 </head>
 <body class="bulletin-auth" data-page="signup">
-<a class="skip-link" href="#main-content">Skip to main content</a><div class="entry-shell"><header class="entry-masthead"><a class="bulletin-brand" href="index.html"><img src="assets/route-mark.svg" alt="" width="32" height="32"><span><strong>AgriRoute<span class="brand-dot">.</span></strong><small>Good harvests go further.</small></span></a><a href="index.html">Sign in →</a></header><main id="main-content" class="entry-main"><figure class="entry-poster route-poster registration-poster"><img src="assets/route-journey.svg" alt="Illustrated journey from field to market"><div class="poster-copy"><p class="bulletin-kicker">The harvest route</p><h2>Good harvests<br>go further.</h2></div><figcaption>Field &nbsp; — &nbsp; Transport &nbsp; — &nbsp; Market</figcaption></figure>
-<form id="signup" class="entry-register-form"><header class="registration-title"><p class="bulletin-kicker">Farmer registration</p><h1>Register your farm profile</h1><p class="bulletin-muted">Set your home location, verify your email and choose a password.</p></header>
+<div class="orchard" aria-hidden="true"></div>
+<a class="skip-link" href="#main-content">Skip to main content</a><div class="entry-shell"><header class="entry-masthead"><a class="bulletin-brand" href="index.html"><img src="assets/marigold.svg" alt="" width="32" height="32"><span><strong>AgriRoute</strong><small>Mandi wahi, jo kamai de sahi</small></span></a><a href="index.html">Sign in →</a></header><main id="main-content" class="entry-main"><figure class="entry-poster"><div class="poster-copy"><h2>Sell where it pays.</h2></div><img class="growers" src="assets/photos/farmer-with-bullocks.webp" srcset="assets/photos/farmer-with-bullocks-small.webp 1100w, assets/photos/farmer-with-bullocks.webp 1800w" sizes="60vw" alt="" fetchpriority="high">
+<div class="folk" aria-hidden="true"><img class="folk-still" src="assets/art/register-village.svg" alt=""><div class="folk-lane"><img class="folk-move" src="assets/art/moving-plough.svg" alt=""></div></div>
+</figure>
+<form id="signup" class="entry-register-form"><header class="registration-title"><h1>Register your farm profile</h1><p class="bulletin-muted">Set your home location, verify your email and choose a password.</p></header>
 <section class="entry-row"><div><h2>1. Farmer identity</h2><p>Your name appears in your workspace and sales records. Your signup code will arrive by email.</p></div><div class="entry-fields">
 <label>Full name<input name="name" minlength="2" maxlength="60" autocomplete="name" placeholder="Your name" required></label>
 <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="Your email" required></label></div></section>
@@ -24,4 +33,4 @@
 <div class="otp-group"><label>6-digit email code<input name="otp" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="6-digit OTP" required></label><button type="button" id="send_otp" class="bulletin-secondary">Send OTP</button></div>
 <label class="span-two">Password (min. 8 characters)<div class="password-wrap"><input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Create password" required><button class="password-toggle" type="button" aria-label="Show password">Show</button></div></label><div id="message" class="inline-message span-two" role="alert" aria-live="polite"></div></div></section>
 <div class="entry-actions"><a href="index.html">Already registered? Sign in →</a><button type="submit" class="bulletin-primary">Create account</button></div>
-</form></main><footer class="entry-footer"><span>AgriRoute · Good harvests go further.</span><span>Market prices and farm sales</span></footer></div></body></html>
+</form></main></div></body></html>

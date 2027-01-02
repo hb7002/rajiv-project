@@ -1,24 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-view="mandis">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fcf9ef">
+<meta name="theme-color" content="#256238">
 <title>Mandi ranking · AgriRoute</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="bulletin.css">
-<link rel="stylesheet" href="harvest-route.css">
-<link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="advisor.css">
+<link rel="icon" href="assets/marigold.svg" type="image/svg+xml">
+<link rel="stylesheet" href="i18n.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="design.css">
+<script src="theme.js"></script>
+<script defer src="names.js"></script>
+<script defer src="i18n.js"></script>
+<script defer src="summary.js"></script>
 <script defer src="app.js"></script>
+<script defer src="orchard.js"></script>
 </head>
 <body class="bulletin-page bulletin-inner-page" data-page="mandis">
+<div class="orchard" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <aside class="bulletin-sidebar">
     <div>
       <a href="dashboard.html" class="bulletin-brand">
-        <img src="assets/route-mark.svg" alt="" width="28" height="28">
-        <span><strong>AgriRoute<span class="brand-dot">.</span></strong><small>Good harvests go further.</small></span>
+        <img src="assets/marigold.svg" alt="" width="28" height="28">
+        <span><strong>AgriRoute</strong><small>Mandi wahi, jo kamai de sahi</small></span>
       </a>
       <nav class="bulletin-nav" aria-label="Main navigation">
         <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg><span>Overview</span></a>
@@ -36,28 +42,35 @@
 
   <header class="bulletin-mobile-header">
     <a href="dashboard.html" class="bulletin-brand">
-      <img src="assets/route-mark.svg" alt="" width="26" height="26">
-      <strong>AgriRoute<span class="brand-dot">.</span></strong>
+      <img src="assets/marigold.svg" alt="" width="26" height="26">
+      <strong>AgriRoute</strong>
     </a>
     <div><time id="mobile-date"></time><a href="profile.html" class="bulletin-avatar" id="mobile-avatar" aria-label="My profile">AR</a></div>
   </header>
 
 <main class="bulletin-main" id="main-content">
-<header class="bulletin-masthead inner-masthead"><div><h1>Mandi ranking</h1><p>Compare take-home earnings using your own transport costs.</p></div><time id="bulletin-date"></time></header>
+<header class="bulletin-masthead inner-masthead">
+  <div class="page-name"><h1>Mandi ranking</h1></div>
+  <div class="ans"><p class="lab" id="top-label"></p><strong class="big" id="top-answer">—</strong><p class="sub" id="top-note"></p></div>
+  <section id="ranked-panel" class="rank-brief" hidden aria-label="Ranking result">
+    <div class="rank-lead-main"><p class="best-l" id="rank-label">Best mandi for you</p><h2 id="rank-winner">—</h2><p id="rank-context"></p></div>
+    <div class="rank-lead-value"><strong id="rank-net">—</strong> <span class="net-l">left after transport</span><p id="rank-per-kg"></p><p id="rank-difference"></p></div>
+    <p class="rank-lead-note" id="result" role="status"></p>
+  </section>
+  <div class="viz"><h2 id="bars-title">Latest price per kg</h2><div id="price-bars"></div><p class="note" id="price-age"></p></div>
+  <div class="art art-mandis" aria-hidden="true"></div>
+</header>
 <form id="best">
   <div class="rank-filter">
+    <h2 class="step-h"><i>1</i><span>What are you selling?</span></h2>
+    <div class="rf">
     <label>Crop and state<select id="rank-feed" required></select><input type="hidden" name="state"></label>
     <label>District filter<input id="district" placeholder="All districts" autocomplete="off"></label>
     <label>Quantity (kg)<input name="quantity_kg" type="number" inputmode="decimal" min="0.01" max="100000" step="any" required placeholder="e.g. 500"></label>
-    <button class="bulletin-primary" id="calculate-rank" type="submit" disabled>Calculate ranking</button>
+    </div>
   </div>
-  <section id="ranked-panel" class="rank-brief" hidden aria-label="Ranking result">
-    <div class="rank-lead-main"><p class="rank-overline" id="rank-label">Highest fresh net</p><h2 id="rank-winner">—</h2><p id="rank-context"></p></div>
-    <div class="rank-lead-value"><p class="rank-overline">After transport only</p><strong id="rank-net">—</strong><p id="rank-difference"></p></div>
-    <p class="rank-lead-note" id="result" role="status"></p>
-  </section>
   <section class="rank-register">
-    <div class="rank-register-heading"><div><h2>Available mandis</h2><p id="count" class="bulletin-muted">Loading markets…</p></div><p class="rank-unit">Transport rate <strong>₹ / quintal</strong><span>1 quintal = 100 kg</span></p></div>
+    <div class="rank-register-heading"><div><h2 class="step-h"><i>2</i><span>Transport cost to each mandi</span></h2><p id="count" class="bulletin-muted">Loading markets…</p></div><p class="rank-unit">Transport rate <strong>₹ / quintal</strong><span>1 quintal = 100 kg</span></p></div>
     <p id="rank-instruction" class="bulletin-muted">Enter a transport rate for each mandi you want to compare.</p>
     <p id="from" class="bulletin-muted" role="status"></p>
     <div class="rank-table-wrap"><table id="mandis" class="market-ledger" aria-label="Editable mandi comparison"></table></div>
