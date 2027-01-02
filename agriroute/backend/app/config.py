@@ -45,9 +45,7 @@ TWILIO_SID = os.getenv("TWILIO_SID", "")
 TWILIO_TOKEN = os.getenv("TWILIO_TOKEN", "")
 TWILIO_FROM = os.getenv("TWILIO_FROM", "")
 
-# Free key from your data.gov.in account. Never write the key in the code.
-DATA_GOV_API_KEY = os.getenv("DATA_GOV_API_KEY", "")
-
+PRICE_RETENTION_DAYS = int(os.getenv("PRICE_RETENTION_DAYS", "90"))
 
 SARVAM_API_KEY = os.getenv("SARVAM_API_KEY", "")
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").rstrip("/")

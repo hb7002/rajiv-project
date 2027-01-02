@@ -3,6 +3,7 @@
 Every query uses ? placeholders, which prevents SQL injection.
 """
 import sqlite3
+import time
 from contextlib import contextmanager
 
 import psycopg
@@ -77,6 +78,11 @@ CREATE TABLE IF NOT EXISTS replies (
     expires INTEGER NOT NULL,
     audio BLOB NOT NULL
 );
+CREATE TABLE IF NOT EXISTS district_months (
+    commodity TEXT NOT NULL, state TEXT NOT NULL, district TEXT NOT NULL,
+    month_key TEXT NOT NULL, median_price REAL NOT NULL, observations INTEGER NOT NULL,
+    PRIMARY KEY (commodity, state, district, month_key)
+);
 CREATE TABLE IF NOT EXISTS market_prices (
     commodity TEXT NOT NULL,
     market_id TEXT NOT NULL,
@@ -136,11 +142,24 @@ def serialize(conn, table):
         conn.execute("BEGIN IMMEDIATE")
 
 
+def _open_postgres():
+    # Only retry initial DNS resolution. Never replay a transaction or email.
+    for delay in (0, 0.5, 1, 2):
+        if delay:
+            time.sleep(delay)
+        try:
+            return psycopg.connect(config.DATABASE_URL, row_factory=_records,
+                                   connect_timeout=10, prepare_threshold=None)
+        except psycopg.OperationalError as exc:
+            if delay == 2 or not any(marker in str(exc).lower() for marker in
+                                     ("resolve host", "getaddrinfo", "name resolution")):
+                raise
+
+
 @contextmanager
 def connect():
     if config.DATABASE_URL:
-        with psycopg.connect(config.DATABASE_URL, row_factory=_records, connect_timeout=10,
-                             prepare_threshold=None) as pg:
+        with _open_postgres() as pg:
             yield Postgres(pg)
         return
     conn = sqlite3.connect(config.DB_PATH, timeout=10)

@@ -24,6 +24,9 @@ def season(crop, state, district, maturity_days):
     years = list(range(year-3, year))
     daily = defaultdict(list)
     with db.connect() as conn:
+        summaries = {r[0]: (r[1], r[2]) for r in conn.execute(
+            "SELECT month_key, median_price, observations FROM district_months "
+            "WHERE commodity=? AND state=? AND district=LOWER(?)", (crop, state, district))}
         for day, market, price in conn.execute(
                 "SELECT price_date, market_id, modal_price FROM market_prices "
                 "WHERE commodity=? AND state=? AND LOWER(district)=LOWER(?) "
@@ -33,6 +36,9 @@ def season(crop, state, district, maturity_days):
     months = defaultdict(list)
     for (day, _), prices in daily.items():
         months[day[:7]].append(median(prices))
+    for key, (price, count) in summaries.items():
+        if count >= 3 and len(months[key]) < count:
+            months[key] = [price] * 3
     scores = []
     for m in range(1, 13):
         buckets = [months[f"{y}-{m:02}"] for y in years]

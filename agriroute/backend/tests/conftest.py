@@ -36,7 +36,7 @@ def client(tmp_path, monkeypatch, database_url):
     data_loader.clear_cache()
     monkeypatch.setattr(config, "OTP_MODE", "test")
     monkeypatch.setattr(config, "ORS_API_KEY", "")  # tests never use your real keys
-    monkeypatch.setattr(config, "DATA_GOV_API_KEY", "")
+    monkeypatch.setattr(config, "PRICE_RETENTION_DAYS", 90)
     security.reset_limits()
     with TestClient(app) as c:
         yield c

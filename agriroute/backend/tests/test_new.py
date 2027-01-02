@@ -41,12 +41,21 @@ def test_best_mandi(client):
     assert client.post("/best-mandi", json=body).status_code == 404
 
 
-def test_fetch_and_save_real_records(client, monkeypatch):
-    markets.save(sample_records(), is_sample=True)
-    row = {"state": "NCT of Delhi", "district": "Delhi", "market": "Azadpur", "variety": "Red",
-           "arrival_date": config.today().strftime("%d/%m/%Y"), "modal_price": "2500"}
-    reply = json.dumps({"total": 2, "records": [row, {**row, "modal_price": "bad"}]}).encode()
-    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: io.BytesIO(reply))
-    assert markets.save(markets.fetch()) == 1
-    assert markets.states_with_data() == ["Delhi"]  # sample rows are gone
-    assert markets.in_state("Delhi")[0]["price_per_kg"] == 25
+def test_price_retention(client, monkeypatch):
+    from datetime import timedelta
+    from app import db
+    from scripts.fetch_mandis import refresh
+    today = config.today()
+    def row(age):
+        return {"commodity":"Tomato","state":"Delhi","district":"Delhi","market":"Azadpur",
+                "arrival_date":(today-timedelta(days=age)).strftime("%d/%m/%Y"),"modal_price":2500}
+    markets.save([row(90),row(89)])
+    monkeypatch.setattr(markets,"fetch_mirror",lambda *a,**kw: [])
+    assert refresh("Tomato",10)==0
+    assert markets.prune_prices("Tomato")==0
+    monkeypatch.setattr(markets,"fetch_mirror",lambda *a,**kw: [row(0)])
+    assert refresh("Tomato",10)==1
+    refresh("Tomato",10)
+    with db.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM market_prices").fetchone()[0]==2
+        assert conn.execute("SELECT median_price FROM district_months").fetchone()[0]==25

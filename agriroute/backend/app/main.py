@@ -1,4 +1,5 @@
 import logging
+import psycopg
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -50,6 +51,13 @@ app.add_middleware(
     allow_headers=["Content-Type", "Authorization"],
 )
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=config.ALLOWED_HOSTS)
+
+
+@app.exception_handler(psycopg.OperationalError)
+async def database_unavailable(request: Request, exc: Exception):
+    log.warning("PostgreSQL unavailable. Check connectivity and DNS.")
+    return JSONResponse({"detail": "Database temporarily unavailable. Please retry in a minute."},
+                        status_code=503, headers={"Retry-After": "60"})
 
 
 @app.exception_handler(Exception)
