@@ -2174,37 +2174,390 @@
     "इस नाम की कोई मंडी नहीं मिली।",
     "या नावाचा बाजार सापडला नाही."
   ],
-  "Pause motion": [
-    "एनिमेशन रोकें",
-    "अ‍ॅनिमेशन थांबवा"
+  "Mandi wahi, jo kamai de sahi": [
+    "मंडी वही, जो कमाई दे सही",
+    "खरी कमाई जिथे, विक्री तिथे"
   ],
-  "Resume motion": [
-    "एनिमेशन शुरू करें",
-    "अ‍ॅनिमेशन सुरू करा"
+  "Sell where it pays.": [
+    "मंडी वही, जो कमाई दे सही।",
+    "खरी कमाई जिथे, विक्री तिथे."
+  ],
+  "Opening your account…": [
+    "आपका खाता खुल रहा है…",
+    "तुमचे खाते उघडत आहे…"
+  ],
+  "Light": [
+    "हल्का",
+    "फिकट"
+  ],
+  "Dark": [
+    "गहरा",
+    "गडद"
+  ],
+  "Screen colours": [
+    "स्क्रीन का रंग",
+    "स्क्रीनचा रंग"
+  ],
+  "Light is easier to read outdoors.": [
+    "धूप में हल्का रंग पढ़ना आसान है।",
+    "उन्हात फिकट रंग वाचणे सोपे असते."
+  ],
+  "Choose the language you read best.": [
+    "वह भाषा चुनें जो आप आसानी से पढ़ते हैं।",
+    "तुम्हाला सहज वाचता येणारी भाषा निवडा."
+  ],
+  "today": [
+    "आज",
+    "आज"
+  ],
+  "1 day old": [
+    "1 दिन पुराना",
+    "1 दिवस जुना"
+  ],
+  "{0} days old": [
+    "{0} दिन पुराना",
+    "{0} दिवस जुना"
+  ],
+  "kg sold in": [
+    "किलो बिके,",
+    "किलो विकले,"
+  ],
+  "kg in": [
+    "किलो,",
+    "किलो,"
+  ],
+  "sales": [
+    "बिक्री में",
+    "विक्रींमध्ये"
+  ],
+  "Recommendation details": [
+    "सलाह की जानकारी",
+    "सल्ल्याचा तपशील"
+  ],
+  "The last prices are from {0} ({1}). We cannot advise on old prices.": [
+    "आखिरी भाव {0} का है ({1})। पुराने भाव पर हम सलाह नहीं दे सकते।",
+    "शेवटचा भाव {0} चा आहे ({1}). जुन्या भावावर आम्ही सल्ला देऊ शकत नाही."
+  ],
+  "Waiting 7 days may bring a little more, but it is not certain.": [
+    "7 दिन रुकने पर थोड़ा ज़्यादा मिल सकता है, पर यह पक्का नहीं है।",
+    "7 दिवस थांबल्यास थोडे जास्त मिळू शकते, पण ते नक्की नाही."
+  ],
+  "Waiting 7 days is estimated to bring {0} less here.": [
+    "अनुमान है कि 7 दिन रुकने पर यहाँ {0} कम मिलेंगे।",
+    "7 दिवस थांबल्यास इथे अंदाजे {0} कमी मिळतील."
+  ],
+  "Waiting 7 days is estimated to bring {0} more here.": [
+    "अनुमान है कि 7 दिन रुकने पर यहाँ {0} ज़्यादा मिलेंगे।",
+    "7 दिवस थांबल्यास इथे अंदाजे {0} जास्त मिळतील."
+  ],
+  "Latest price": [
+    "ताज़ा भाव",
+    "ताजा भाव"
+  ],
+  "Highest latest price": [
+    "सबसे ऊँचा ताज़ा भाव",
+    "सर्वाधिक ताजा भाव"
+  ],
+  "Latest price per kg": [
+    "ताज़ा भाव, प्रति किलो",
+    "ताजा भाव, प्रति किलो"
+  ],
+  "Latest price (₹/kg)": [
+    "ताज़ा भाव (₹/किलो)",
+    "ताजा भाव (₹/किलो)"
+  ],
+  "Your transport cost (₹/quintal)": [
+    "आपका ढुलाई खर्च (₹/क्विंटल)",
+    "तुमचा वाहतूक खर्च (₹/क्विंटल)"
+  ],
+  "Transport total": [
+    "कुल ढुलाई",
+    "एकूण वाहतूक"
+  ],
+  "After transport": [
+    "ढुलाई के बाद",
+    "वाहतुकीनंतर"
+  ],
+  "Price only. Add transport cost below to see where you earn the most.": [
+    "यह सिर्फ़ भाव है। सबसे ज़्यादा कमाई कहाँ होगी, यह देखने के लिए नीचे ढुलाई का खर्च भरें।",
+    "हा फक्त भाव आहे. सर्वाधिक कमाई कुठे होईल हे पाहण्यासाठी खाली वाहतूक खर्च भरा."
+  ],
+  "No prices are available for this crop and state.": [
+    "इस फसल और राज्य के लिए कोई भाव उपलब्ध नहीं है।",
+    "या पिकासाठी आणि राज्यासाठी भाव उपलब्ध नाही."
+  ],
+  "What you keep after transport": [
+    "ढुलाई के बाद आपके पास",
+    "वाहतुकीनंतर तुमच्याकडे"
+  ],
+  "left after transport": [
+    "ढुलाई के बाद बचेगा",
+    "वाहतुकीनंतर उरतील"
+  ],
+  "Best mandi for you": [
+    "आपके लिए सबसे अच्छी मंडी",
+    "तुमच्यासाठी सर्वोत्तम बाजार"
+  ],
+  "That is {0} per kg": [
+    "यानी {0} प्रति किलो",
+    "म्हणजे {0} प्रति किलो"
+  ],
+  "Prices of {0} ({1}).": [
+    "भाव {0} के हैं ({1})।",
+    "भाव {0} चे आहेत ({1})."
+  ],
+  "Ask for today's price before you travel.": [
+    "जाने से पहले आज का भाव पूछ लें।",
+    "जाण्यापूर्वी आजचा भाव विचारा."
+  ],
+  "What are you selling?": [
+    "आप क्या बेच रहे हैं?",
+    "तुम्ही काय विकत आहात?"
+  ],
+  "Transport cost to each mandi": [
+    "हर मंडी तक ढुलाई का खर्च",
+    "प्रत्येक बाजारापर्यंतचा वाहतूक खर्च"
+  ],
+  "{0}: expected price on {1}": [
+    "{0} में {1} का अनुमानित भाव",
+    "{0} येथील अंदाजित भाव, {1}"
+  ],
+  "About {0} less per kg than the last price.": [
+    "पिछले भाव से लगभग {0} प्रति किलो कम।",
+    "मागील भावापेक्षा किलोमागे सुमारे {0} कमी."
+  ],
+  "About {0} more per kg than the last price.": [
+    "पिछले भाव से लगभग {0} प्रति किलो ज़्यादा।",
+    "मागील भावापेक्षा किलोमागे सुमारे {0} जास्त."
+  ],
+  "Almost the same as the last price.": [
+    "लगभग पिछले भाव जितना ही।",
+    "जवळपास मागील भावाइतकाच."
+  ],
+  "But it could go either way.": [
+    "पर भाव ऊपर या नीचे, दोनों तरफ़ जा सकता है।",
+    "पण भाव वर किंवा खाली, दोन्हीकडे जाऊ शकतो."
+  ],
+  "Last price is from {0} ({1}).": [
+    "पिछला भाव {0} का है ({1})।",
+    "मागील भाव {0} चा आहे ({1})."
+  ],
+  "Last price at {0}": [
+    "{0} में पिछला भाव",
+    "{0} येथील मागील भाव"
+  ],
+  "It is too old to estimate the coming days.": [
+    "यह इतना पुराना है कि आगे का अनुमान नहीं दिया जा सकता।",
+    "तो इतका जुना आहे की पुढील अंदाज देता येत नाही."
+  ],
+  "No estimate is available for the coming days.": [
+    "आने वाले दिनों का अनुमान उपलब्ध नहीं है।",
+    "पुढील दिवसांचा अंदाज उपलब्ध नाही."
+  ],
+  "Last": [
+    "पिछला",
+    "मागील"
+  ],
+  "Expected": [
+    "अनुमान",
+    "अंदाज"
+  ],
+  "Lowest": [
+    "सबसे कम",
+    "सर्वात कमी"
+  ],
+  "Highest": [
+    "सबसे ज़्यादा",
+    "सर्वाधिक"
+  ],
+  "Where the price may land": [
+    "भाव कहाँ तक जा सकता है",
+    "भाव कुठपर्यंत जाऊ शकतो"
+  ],
+  "Estimate only. Not guaranteed.": [
+    "सिर्फ़ अनुमान है, गारंटी नहीं।",
+    "फक्त अंदाज आहे, हमी नाही."
+  ],
+  "Your quantity (kg)": [
+    "आपकी मात्रा (किलो)",
+    "तुमचे प्रमाण (किलो)"
+  ],
+  "For {0} kg, about ₹{1} less.": [
+    "{0} किलो पर लगभग ₹{1} कम।",
+    "{0} किलोसाठी सुमारे ₹{1} कमी."
+  ],
+  "For {0} kg, about ₹{1} more.": [
+    "{0} किलो पर लगभग ₹{1} ज़्यादा।",
+    "{0} किलोसाठी सुमारे ₹{1} जास्त."
+  ],
+  "For {0} kg, almost no change.": [
+    "{0} किलो पर लगभग कोई फ़र्क नहीं।",
+    "{0} किलोसाठी जवळपास काही फरक नाही."
+  ],
+  "Produce also loses weight in storage.": [
+    "रखने पर माल का वज़न भी घटता है।",
+    "साठवल्यास मालाचे वजनही कमी होते."
+  ],
+  "Should I sell now or wait?": [
+    "अभी बेचूँ या रुकूँ?",
+    "आता विकू की थांबू?"
+  ],
+  "Price chart": [
+    "भाव का चार्ट",
+    "भावाचा तक्ता"
+  ],
+  "Were past estimates right?": [
+    "क्या पिछले अनुमान सही थे?",
+    "मागील अंदाज बरोबर होते का?"
+  ],
+  "See the full check": [
+    "पूरी जाँच देखें",
+    "संपूर्ण तपासणी पाहा"
+  ],
+  "We checked {0} past estimates against real prices. On average they were off by {1}.": [
+    "हमने {0} पुराने अनुमानों को असली भाव से मिलाया। औसत अंतर {1} रहा।",
+    "आम्ही {0} जुने अंदाज खऱ्या भावाशी तपासले. सरासरी फरक {1} होता."
+  ],
+  "No past estimates can be checked yet.": [
+    "अभी कोई पुराना अनुमान जाँचा नहीं जा सकता।",
+    "अद्याप कोणताही जुना अंदाज तपासता येत नाही."
+  ],
+  "You earned": [
+    "आपकी कमाई",
+    "तुमची कमाई"
+  ],
+  "After expenses": [
+    "खर्च घटाने के बाद",
+    "खर्च वजा करून"
+  ],
+  "Where your money went": [
+    "आपका पैसा कहाँ गया",
+    "तुमचे पैसे कुठे गेले"
+  ],
+  "You kept": [
+    "आपके पास बचा",
+    "तुमच्याकडे उरले"
+  ],
+  "Total sale value": [
+    "कुल बिक्री",
+    "एकूण विक्री"
+  ],
+  "Sold so far": [
+    "अब तक बेचा",
+    "आतापर्यंत विकले"
+  ],
+  "You earned per kg": [
+    "प्रति किलो कमाई",
+    "प्रति किलो कमाई"
+  ],
+  "Compared with the mandi rate": [
+    "मंडी भाव की तुलना में",
+    "बाजारभावाच्या तुलनेत"
+  ],
+  "₹{0} more": [
+    "₹{0} ज़्यादा",
+    "₹{0} जास्त"
+  ],
+  "₹{0} less": [
+    "₹{0} कम",
+    "₹{0} कमी"
+  ],
+  "Average error (%)": [
+    "औसत त्रुटि (%)",
+    "सरासरी चूक (%)"
+  ],
+  "Same": [
+    "बराबर",
+    "समान"
+  ],
+  "Out of every ₹100 sold, you kept ₹{0}.": [
+    "हर ₹100 की बिक्री में से ₹{0} आपके पास बचे।",
+    "प्रत्येक ₹100 विक्रीतून ₹{0} तुमच्याकडे उरले."
+  ],
+  "Record your first sale to see your earnings here.": [
+    "अपनी कमाई यहाँ देखने के लिए पहली बिक्री दर्ज करें।",
+    "तुमची कमाई इथे पाहण्यासाठी पहिली विक्री नोंदवा."
+  ],
+  "Your sales": [
+    "आपकी बिक्री",
+    "तुमची विक्री"
+  ],
+  "Farmer profile": [
+    "किसान प्रोफ़ाइल",
+    "शेतकरी प्रोफाइल"
+  ],
+  "Sales recorded": [
+    "दर्ज बिक्री",
+    "नोंदवलेली विक्री"
+  ],
+  "Recent sales could not be loaded.": [
+    "हाल की बिक्री लोड नहीं हो सकी।",
+    "अलीकडील विक्री लोड होऊ शकली नाही."
   ]
 };
-  const languages = { en: ["English", "en-IN"], hi: ["हिन्दी", "hi-IN"], mr: ["मराठी", "mr-IN"] };
+  // The second value sets how dates and numbers look: latn = 123, deva = १२३.
+  const languages = {
+    en: ["English", "en-IN-u-nu-latn"],
+    hi: ["हिन्दी", "hi-IN-u-nu-latn"],
+    mr: ["मराठी", "mr-IN-u-nu-deva"]
+  };
   const key = "agriroute.uiLanguage";
   let language = "en";
   try {
     const saved = localStorage.getItem(key);
     if (Object.hasOwn(languages, saved)) language = saved;
   } catch {}
-  const locale = languages[language][1] + "-u-nu-latn";
+  const locale = languages[language][1];
+  const ownDigits = locale.endsWith("deva");
+  const column = language === "hi" ? 0 : 1;
+
+  function digits(value) {
+    return ownDigits ? String(value).replace(/[0-9]/g, n => "०१२३४५६७८९"[n]) : String(value);
+  }
+  function plainDigits(value) {
+    return value.replace(/[०-९]/g, n => "०१२३४५६७८९".indexOf(n));
+  }
+  function listed(list, word) {
+    if (language === "en") return null;
+    const key = Object.keys(list).find(k => k.toLowerCase() === word.toLowerCase());
+    return key ? [list[key]].flat()[column] ?? [list[key]].flat()[0] : null;
+  }
+
+  const argument = value => typeof value === "number" ? digits(value) : String(value ?? "");
   function t(source, ...args) {
     if (typeof source !== "string") return source;
     const pair = Object.hasOwn(dictionary, source) ? dictionary[source] : null;
     const label = language === "en" || !pair ? source : pair[language === "hi" ? 0 : 1];
-    return label.replace(/\{(\d+)\}/g, (match, i) => i < args.length ? String(args[i] ?? "") : match);
+    // {0} is replaced by a value. Other digits in the sentence follow the language.
+    return label.replace(/\{(\d+)\}|[0-9]/g, (match, i) => i === undefined ? (pair ? digits(match) : match) : i < args.length ? argument(args[i]) : match);
   }
 
   // Only use for controlled crop/market labels. Never call on user-entered names or notes.
   function marketLabel(value) {
     if (typeof value !== "string") return value;
     return value.split(" · ").map(part => {
-      if (part.endsWith(" (sample)")) return t(part.slice(0, -9)) + " (" + t("sample") + ")";
-      return t(part);
+      if (part.endsWith(" (sample)")) return place(part.slice(0, -9)) + " (" + t("sample") + ")";
+      return place(part);
     }).join(" · ");
+  }
+
+  // Only for display. Saved data stays in English so the backend can match districts.
+  function place(value) {
+    if (typeof value !== "string" || language === "en") return value;
+    const word = value.trim();
+    return Object.hasOwn(dictionary, word) ? t(word) : listed(window.AgriNames.places, word) || value;
+  }
+  function englishPlace(value) {
+    const word = value.trim();
+    // These five come first, so "नाशिक" becomes Nashik (used in the mandi data) and not Nasik.
+    const pairs = [...["Nashik", "Pune", "Solapur", "Ahmednagar", "Ahilyanagar"].map(k => [k, dictionary[k]]), ...Object.entries(window.AgriNames.places)];
+    return pairs.find(([, names]) => [names].flat().includes(word))?.[0] || word;
+  }
+  // Changes a name only when every word is in names.js.
+  function person(value) {
+    if (typeof value !== "string" || language === "en") return value;
+    const words = value.trim().split(/\s+/).map(word => /[A-Za-z]/.test(word) ? listed(window.AgriNames.people, word) : word);
+    return words.every(Boolean) ? words.join(" ") : value;
   }
   function message(value) {
     if (typeof value !== "string") return value;
@@ -2219,6 +2572,10 @@
       if (match) {
         const args = match.slice(1);
         if (isMarket) args[0] = marketLabel(args[0]);
+        for (let i = 0; i < args.length; i++) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(args[i])) args[i] = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(args[i]));
+          else if (/^[\d.]+$/.test(args[i])) args[i] = digits(args[i]);
+        }
         return t(template, ...args);
       }
     }
@@ -2242,12 +2599,16 @@
       if (Object.hasOwn(dictionary, normalized)) {
         const leading = raw.match(/^\s*/)[0], trailing = raw.match(/\s*$/)[0];
         node.nodeValue = leading + t(normalized) + trailing;
+      } else if (/^\d+$/.test(normalized)) {
+        node.nodeValue = digits(raw);
       }
     }
     root.querySelectorAll("[placeholder],[aria-label],[title],[alt],[data-label]").forEach(el => {
       if (el.closest("[data-no-i18n]")) return;
       for (const attr of ["placeholder","aria-label","title","alt","data-label"]) {
-        if (el.hasAttribute(attr)) el.setAttribute(attr, t(el.getAttribute(attr)));
+        if (!el.hasAttribute(attr)) continue;
+        const text = el.getAttribute(attr);
+        el.setAttribute(attr, /^\d+$/.test(text) ? digits(text) : t(text));
       }
     });
   }
@@ -2313,10 +2674,15 @@
     const detect = event => {
       if (event.target.closest("form") && !event.target.closest(".agri-language-choice")) dirty = true;
     };
+    // Mobile number, PIN code and OTP may be typed as १२३. The backend needs 123.
+    document.addEventListener("input", event => {
+      const box = event.target;
+      if (box.matches('input[inputmode="numeric"]') && /[०-९]/.test(box.value)) box.value = plainDigits(box.value);
+    }, true);
     document.addEventListener("input", detect);
     document.addEventListener("change", detect);
   }
 
-  window.AgriI18n = Object.freeze({ t, language, locale, marketLabel, message });
+  window.AgriI18n = Object.freeze({ t, language, locale, marketLabel, message, digits, place, englishPlace, person });
   if (typeof document !== "undefined") init();
 })();

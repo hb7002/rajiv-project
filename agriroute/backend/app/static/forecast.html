@@ -1,15 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-view="forecast">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#081c19">
+<meta name="theme-color" content="#256238">
 <title>Price analysis &amp; forecast · AgriRoute</title>
-<link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/marigold.svg" type="image/svg+xml">
 <link rel="stylesheet" href="i18n.css">
 <link rel="stylesheet" href="dashboard.css">
 <link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="design.css">
+<script src="theme.js"></script>
+<script defer src="names.js"></script>
 <script defer src="i18n.js"></script>
+<script defer src="summary.js"></script>
 <script defer src="app.js"></script>
 <script defer src="orchard.js"></script>
 </head>
@@ -19,8 +23,8 @@
   <aside class="bulletin-sidebar">
     <div>
       <a href="dashboard.html" class="bulletin-brand">
-        <img src="assets/route-mark.svg" alt="" width="28" height="28">
-        <span><strong>AgriRoute<span class="brand-dot">.</span></strong><small>Good harvests go further.</small></span>
+        <img src="assets/marigold.svg" alt="" width="28" height="28">
+        <span><strong>AgriRoute</strong><small>Mandi wahi, jo kamai de sahi</small></span>
       </a>
       <nav class="bulletin-nav" aria-label="Main navigation">
         <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg><span>Overview</span></a>
@@ -38,21 +42,26 @@
 
   <header class="bulletin-mobile-header">
     <a href="dashboard.html" class="bulletin-brand">
-      <img src="assets/route-mark.svg" alt="" width="26" height="26">
-      <strong>AgriRoute<span class="brand-dot">.</span></strong>
+      <img src="assets/marigold.svg" alt="" width="26" height="26">
+      <strong>AgriRoute</strong>
     </a>
     <div><time id="mobile-date"></time><a href="profile.html" class="bulletin-avatar" id="mobile-avatar" aria-label="My profile">AR</a></div>
   </header>
 
 <main class="bulletin-main" id="main-content">
-<header class="bulletin-masthead inner-masthead"><div class="page-name"><span class="page-emblem"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5"/></svg></span><div><h1>Price analysis &amp; forecast</h1><p>Observed crop prices, estimated selling windows and historical model evaluation.</p></div></div><time id="bulletin-date"></time><button type="button" id="motion" aria-label="Pause motion" title="Pause motion" hidden><span>Ⅱ</span></button><svg class="fields" aria-hidden="true" viewBox="0 0 1200 270" preserveAspectRatio="none">
-        <circle cx="912" cy="172" r="149" fill="#a2ffad" opacity=".12"/>
-        <path d="M250 270Q580 92 775 170T1200 70V270" fill="#89cf84" opacity=".23"/>
-        <path d="M195 270Q482 123 736 210T1200 112V270" fill="#79cf94" opacity=".3"/>
-        <path d="M300 270Q660 115 924 214T1200 153V270" fill="#075440" opacity=".7"/>
-        <path d="M470 270Q690 143 970 239T1200 180V270" fill="#073f35" opacity=".63"/>
-        <g stroke="#ceffcc" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"><path d="M565 102q12 -6 22 4q5 -13 19 -14M620 69q8 -3 14 4q4 -9 12 -8M585 53q6 -3 11 3q3 -8 10 -7"/></g>
-      </svg></header>
+<header class="bulletin-masthead inner-masthead">
+  <div class="page-name"><h1>Price outlook</h1></div>
+  <div class="ans"><p class="lab" id="top-label"></p><strong class="big" id="top-answer">—</strong><p class="sub" id="top-note"></p><a class="plan-link" href="dashboard.html">Should I sell now or wait?</a></div>
+  <div class="viz" id="range-card" hidden>
+    <h2>Where the price may land</h2>
+    <div class="scale" id="price-scale"></div>
+    <div class="ends"><span>Lowest <b id="range-low"></b></span><span>Highest <b id="range-high"></b></span></div>
+    <label class="lot">Your quantity (kg)<input id="lot-quantity" type="number" inputmode="decimal" min="1" max="100000" step="any" placeholder="e.g. 500"></label>
+    <p class="lot-effect" id="lot-effect" role="status"></p>
+    <p class="note">Estimate only. Not guaranteed.</p>
+  </div>
+  <div class="art art-outlook" aria-hidden="true"></div>
+</header>
 <section class="price-controls"><form id="compare" class="price-control-form">
 <label class="feed-picker">Crop and state<select id="forecast-feed"></select></label>
 <label>Mandi<select name="mandi_id" required></select></label>
@@ -60,7 +69,7 @@
 <button class="bulletin-primary" type="submit">Compare prices</button>
 </form></section>
 <section class="price-report" id="current-outlook">
-<div class="price-report-heading"><h2><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5"/></svg>Market price outlook</h2><span id="forecast-date">Select a mandi</span></div>
+<div class="price-report-heading"><h2>Price chart</h2><span id="forecast-date">Select a mandi</span></div>
 <div class="price-report-grid">
   <aside class="price-quote" id="current-metrics" aria-label="Price comparison">
     <div class="quote-now"><span>Latest observed / kg</span><strong id="observed-price">—</strong><p id="observed-date"></p></div>
@@ -76,13 +85,16 @@
 <p class="forecast-data-note">Market data may be synthetic. Forecasts are estimates, not guaranteed outcomes.</p>
 </section>
 <section class="evaluation-report">
-<div class="price-report-heading"><h2><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M1 12h5l4-9 4 18 4-9h5"/></svg>Historical model evaluation</h2><span>Actual vs. predicted prices</span></div>
+<div class="price-report-heading"><h2>Were past estimates right?</h2></div>
+<p class="past-line" id="past-line"></p>
+<details class="past" id="past-check"><summary>See the full check</summary>
 <div id="chart-empty" class="bulletin-empty"><strong>Select a mandi to compare</strong><p>Historical results will appear here.</p></div>
 <div class="evaluation-grid">
   <div class="evaluation-ledger"><div class="register-table"><table id="comparison" class="responsive-ledger comparison-ledger"></table></div><button type="button" class="bulletin-secondary" id="show-comparison" aria-expanded="false" aria-controls="comparison" hidden>Show all comparison rows</button></div>
   <div id="chart-content" class="evaluation-metrics" hidden><h3>Model error &amp; coverage</h3><div id="forecast-stats" class="forecast-stats"></div><p id="summary" class="bulletin-muted"></p></div>
 </div>
 <details class="historical-chart" id="historical-chart" hidden><summary>View historical forecast chart</summary><div class="chart-legend"><span><i class="legend-dot actual"></i>Actual price</span><span><i class="legend-dot predicted"></i>Predicted price</span><span><i class="legend-dot range"></i>Forecast range</span></div><div id="chart-wrap" class="chart-wrap"><canvas id="forecast-chart" role="img" aria-label="Historical actual and predicted prices. See table above."></canvas><div id="chart-tooltip" class="chart-tooltip" hidden></div></div></details>
+</details>
 </section></main>  <nav class="bulletin-bottom-nav" aria-label="Mobile navigation">
     <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg><span>Home</span></a>
     <a href="mandis.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h16"/></svg><span>Ranking</span></a>

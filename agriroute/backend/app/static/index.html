@@ -1,33 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-view="index">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#081c19">
+<meta name="theme-color" content="#256238">
 <title>Sign in · AgriRoute</title>
-<link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/marigold.svg" type="image/svg+xml">
 <link rel="stylesheet" href="i18n.css">
 <link rel="stylesheet" href="dashboard.css">
 <link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="design.css">
+<script src="theme.js"></script>
+<script defer src="names.js"></script>
 <script defer src="i18n.js"></script>
+<script defer src="summary.js"></script>
 <script defer src="app.js"></script>
 <script defer src="orchard.js"></script>
 </head>
 <body class="bulletin-auth" data-page="index">
 <div class="orchard" aria-hidden="true"></div>
-<a class="skip-link" href="#main-content">Skip to main content</a><div class="entry-shell"><header class="entry-masthead"><a class="bulletin-brand" href="index.html"><img src="assets/route-mark.svg" alt="" width="32" height="32"><span><strong>AgriRoute<span class="brand-dot">.</span></strong><small>Good harvests go further.</small></span></a><span class="bulletin-label">Mandi prices</span></header><main id="main-content" class="entry-main"><div class="entry-login">
-<figure class="entry-poster"><div class="poster-copy"><p class="welcome-tag"><i></i>The harvest route</p><div class="seeds" aria-hidden="true"><span>AgriRoute</span><canvas width="920" height="220"></canvas></div><h2>Good harvests go further.</h2></div><svg class="fields" aria-hidden="true" viewBox="0 0 1200 270" preserveAspectRatio="none">
-        <circle cx="912" cy="172" r="149" fill="#a2ffad" opacity=".12"/>
-        <path d="M250 270Q580 92 775 170T1200 70V270" fill="#89cf84" opacity=".23"/>
-        <path d="M195 270Q482 123 736 210T1200 112V270" fill="#79cf94" opacity=".3"/>
-        <path d="M300 270Q660 115 924 214T1200 153V270" fill="#075440" opacity=".7"/>
-        <path d="M470 270Q690 143 970 239T1200 180V270" fill="#073f35" opacity=".63"/>
-        <g stroke="#ceffcc" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"><path d="M565 102q12 -6 22 4q5 -13 19 -14M620 69q8 -3 14 4q4 -9 12 -8M585 53q6 -3 11 3q3 -8 10 -7"/></g>
-      </svg><img class="growers" src="assets/pickup.webp" alt="" fetchpriority="high"><button type="button" id="motion" aria-label="Pause motion" title="Pause motion" hidden><span>Ⅱ</span></button></figure>
-<section class="entry-signin"><p class="bulletin-kicker">Farmer sign in</p><h1>Welcome back</h1><p class="bulletin-muted">Sign in with your registered mobile number and password.</p>
+<a class="skip-link" href="#main-content">Skip to main content</a><div class="entry-shell"><header class="entry-masthead"><a class="bulletin-brand" href="index.html"><img src="assets/marigold.svg" alt="" width="32" height="32"><span><strong>AgriRoute</strong><small>Mandi wahi, jo kamai de sahi</small></span></a><span class="bulletin-label">Mandi prices</span></header><main id="main-content" class="entry-main"><div class="entry-login">
+<figure class="entry-poster"><div class="poster-copy"><h2>Sell where it pays.</h2></div><img class="growers" src="assets/photos/fields-and-road.webp" srcset="assets/photos/fields-and-road-small.webp 1100w, assets/photos/fields-and-road.webp 1185w" sizes="100vw" alt="" fetchpriority="high"></figure>
+<div class="folk" aria-hidden="true"><img class="folk-still" src="assets/art/signin-village.svg" alt=""><div class="folk-lane"><img class="folk-move" src="assets/art/moving-cart.svg" alt=""></div></div>
+<section class="entry-signin"><h1>Welcome back</h1><p class="bulletin-muted">Sign in with your registered mobile number and password.</p>
 <form id="login" class="entry-form">
 <label>Mobile number<div class="input-prefix"><span>+91</span><input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" autocomplete="tel-national" placeholder="10-digit mobile number" required></div></label>
 <label>Password<div class="password-wrap"><input name="password" type="password" autocomplete="current-password" placeholder="Enter password" required><button class="password-toggle" type="button" aria-label="Show password">Show</button></div></label>
 <button type="submit" class="bulletin-primary">Sign in</button></form>
 <div id="message" class="inline-message" role="alert" aria-live="polite"></div><div class="entry-switch"><span>New to AgriRoute?</span><a href="signup.html">Create account →</a></div></section>
-</div></main><footer class="entry-footer"><span>AgriRoute · Good harvests go further.</span><span>Farm sales and price forecasts</span></footer></div></body></html>
+</div></main></div></body></html>

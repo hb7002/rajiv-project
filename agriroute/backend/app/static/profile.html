@@ -1,15 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-view="profile">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#081c19">
+<meta name="theme-color" content="#256238">
 <title>Farmer Profile · AgriRoute</title>
-<link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/marigold.svg" type="image/svg+xml">
 <link rel="stylesheet" href="i18n.css">
 <link rel="stylesheet" href="dashboard.css">
 <link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="design.css">
+<script src="theme.js"></script>
+<script defer src="names.js"></script>
 <script defer src="i18n.js"></script>
+<script defer src="summary.js"></script>
 <script defer src="app.js"></script>
 <script defer src="orchard.js"></script>
 </head>
@@ -19,8 +23,8 @@
   <aside class="bulletin-sidebar">
     <div>
       <a href="dashboard.html" class="bulletin-brand">
-        <img src="assets/route-mark.svg" alt="" width="28" height="28">
-        <span><strong>AgriRoute<span class="brand-dot">.</span></strong><small>Good harvests go further.</small></span>
+        <img src="assets/marigold.svg" alt="" width="28" height="28">
+        <span><strong>AgriRoute</strong><small>Mandi wahi, jo kamai de sahi</small></span>
       </a>
       <nav class="bulletin-nav" aria-label="Main navigation">
         <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg><span>Overview</span></a>
@@ -38,33 +42,36 @@
 
   <header class="bulletin-mobile-header">
     <a href="dashboard.html" class="bulletin-brand">
-      <img src="assets/route-mark.svg" alt="" width="26" height="26">
-      <strong>AgriRoute<span class="brand-dot">.</span></strong>
+      <img src="assets/marigold.svg" alt="" width="26" height="26">
+      <strong>AgriRoute</strong>
     </a>
     <div><time id="mobile-date"></time><a href="profile.html" aria-current="page" class="bulletin-avatar" id="mobile-avatar" aria-label="My profile">AR</a></div>
   </header>
 
 <main class="bulletin-main" id="main-content">
-<header class="profile-identity"><div class="profile-heading"><span class="bulletin-avatar" id="profile-avatar">AR</span><div><p class="bulletin-kicker">Your workspace</p><h1 id="profile-name">Farmer</h1><p id="profile-location"></p></div></div><button id="logout" type="button" class="bulletin-secondary">Sign out</button><button type="button" id="motion" aria-label="Pause motion" title="Pause motion" hidden><span>Ⅱ</span></button><svg class="fields" aria-hidden="true" viewBox="0 0 1200 270" preserveAspectRatio="none">
-        <circle cx="912" cy="172" r="149" fill="#a2ffad" opacity=".12"/>
-        <path d="M250 270Q580 92 775 170T1200 70V270" fill="#89cf84" opacity=".23"/>
-        <path d="M195 270Q482 123 736 210T1200 112V270" fill="#79cf94" opacity=".3"/>
-        <path d="M300 270Q660 115 924 214T1200 153V270" fill="#075440" opacity=".7"/>
-        <path d="M470 270Q690 143 970 239T1200 180V270" fill="#073f35" opacity=".63"/>
-        <g stroke="#ceffcc" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"><path d="M565 102q12 -6 22 4q5 -13 19 -14M620 69q8 -3 14 4q4 -9 12 -8M585 53q6 -3 11 3q3 -8 10 -7"/></g>
-      </svg></header>
+<header class="profile-identity">
+  <div class="profile-heading"><span class="bulletin-avatar" id="profile-avatar">AR</span><div><p class="lab">Farmer profile</p><h1 id="profile-name">Farmer</h1><p id="profile-location"></p></div></div>
+  <button id="logout" type="button" class="bulletin-secondary">Sign out</button>
+  <div class="facts" id="profile-facts" hidden><p><span>You earned</span><strong id="profile-earned">—</strong></p><p><span>Total sold</span><strong id="profile-sold">—</strong></p><p><span>Sales recorded</span><strong id="profile-sales">—</strong></p></div>
+  <div class="art art-profile" aria-hidden="true"></div>
+</header>
 <form id="profile" class="farmer-profile-form">
   <div class="profile-form-grid">
   <section class="profile-edit-section">
-    <h2>Account details</h2><p class="bulletin-muted">Your registered name and contact information.</p>
+    <div class="sec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg><div><h2>Account details</h2><p class="bulletin-muted">Your registered name and contact information.</p></div></div>
     <div class="profile-fields"><label>Full name<input name="name" minlength="2" maxlength="60" autocomplete="name" required></label><label>Mobile number <small>Read-only</small><input name="phone" disabled></label><label>Email <small>Read-only</small><input name="email" disabled></label></div>
   </section>
   <section class="profile-edit-section">
-    <h2><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M12 22v-8M12 18Q3 18 3 9Q12 9 12 18M12 14Q12 3 21 3Q21 14 12 14"/></svg>Farm location</h2><p class="bulletin-muted">Used as the origin for mandi distance estimates.</p>
+    <div class="sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><h2>Farm location</h2><p class="bulletin-muted">Used as the origin for mandi distance estimates.</p></div></div>
     <div class="profile-fields"><label>State<select name="state" required></select></label><label>District<input name="district" minlength="2" maxlength="60" required></label><label>Village / street / locality<input name="address" minlength="3" maxlength="200" autocomplete="street-address" required></label><label>PIN code<input name="pincode" inputmode="numeric" pattern="[1-9][0-9]{5}" autocomplete="postal-code" required></label></div>
   </section>
   </div>
-  <section class="profile-language"><div><h2>Interface language</h2><p class="bulletin-muted">Choose the language for this device.</p></div><div id="profile-language-control"></div></section>
+  <div class="prefs">
+    <section><div class="sec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><div><h2>Language</h2><p class="bulletin-muted">Choose the language you read best.</p></div></div>
+      <div class="seg" id="language-buttons" data-no-i18n><button type="button" data-value="en">English</button><button type="button" data-value="hi" lang="hi">हिन्दी</button><button type="button" data-value="mr" lang="mr">मराठी</button></div></section>
+    <section><div class="sec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg><div><h2>Screen colours</h2><p class="bulletin-muted">Light is easier to read outdoors.</p></div></div>
+      <div class="seg" id="theme-buttons"><button type="button" data-value="light">Light</button><button type="button" data-value="dark">Dark</button></div></section>
+  </div>
   <div class="profile-save"><button class="bulletin-primary" type="submit" disabled>Save profile changes</button></div>
 </form>
 <section class="account-removal"><div><h2>Delete account</h2><p class="bulletin-muted">Permanently removes your profile and all recorded sales. This cannot be undone.</p></div><button id="delete" class="bulletin-secondary" type="button" disabled>Delete account</button></section>

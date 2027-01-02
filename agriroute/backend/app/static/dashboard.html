@@ -1,15 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-view="dashboard">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#081c19">
+  <meta name="theme-color" content="#256238">
   <title>Overview · AgriRoute</title>
-  <link rel="icon" href="assets/route-mark.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/marigold.svg" type="image/svg+xml">
   <link rel="stylesheet" href="advisor.css">
 <link rel="stylesheet" href="i18n.css">
 <link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="design.css">
+<script src="theme.js"></script>
+<script defer src="names.js"></script>
 <script defer src="i18n.js"></script>
+<script defer src="summary.js"></script>
 <script defer src="app.js"></script>
 <script defer src="orchard.js"></script>
 </head>
@@ -19,8 +23,8 @@
   <aside class="bulletin-sidebar">
     <div>
       <a href="dashboard.html" class="bulletin-brand">
-        <img src="assets/route-mark.svg" alt="" width="28" height="28">
-        <span><strong>AgriRoute<span class="brand-dot">.</span></strong><small>Good harvests go further.</small></span>
+        <img src="assets/marigold.svg" alt="" width="28" height="28">
+        <span><strong>AgriRoute</strong><small>Mandi wahi, jo kamai de sahi</small></span>
       </a>
       <nav class="bulletin-nav" aria-label="Main navigation">
         <a href="dashboard.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg><span>Overview</span></a>
@@ -42,8 +46,8 @@
 
   <header class="bulletin-mobile-header">
     <a href="dashboard.html" class="bulletin-brand">
-      <img src="assets/route-mark.svg" alt="" width="26" height="26">
-      <strong>AgriRoute<span class="brand-dot">.</span></strong>
+      <img src="assets/marigold.svg" alt="" width="26" height="26">
+      <strong>AgriRoute</strong>
     </a>
     <div><time id="mobile-date"></time><a href="profile.html" class="bulletin-avatar" id="mobile-avatar" aria-label="My profile">AR</a></div>
   </header>
@@ -51,43 +55,20 @@
   <main class="bulletin-main" id="main-content">
 
     <header class="welcome">
-      <div class="hello">
-        <p class="welcome-tag"><i></i>Maharashtra · Onion markets</p>
-        <div class="seeds" aria-hidden="true"><span>AgriRoute</span><canvas width="920" height="220"></canvas></div>
-        <h1 id="greeting">Namaskar, farmer.</h1>
-        <p class="motto">Good harvests go further.<svg aria-hidden="true" viewBox="0 0 180 10"><path d="M1 9 Q68 -3 177 5 Q179 5 175 7 Q70 2 1 9" fill="currentColor"/></svg></p>
-        <div class="shortcuts">
-          <button class="gold" id="go-plan"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Plan a sale</button>
-          <a href="forecast.html"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5"/></svg>Price outlook</a>
-        </div>
+      <div class="scenes" aria-hidden="true">
+        <img class="growers on" src="assets/photos/bullock-cart.webp" srcset="assets/photos/bullock-cart-small.webp 1100w, assets/photos/bullock-cart.webp 2000w" sizes="100vw" alt="" fetchpriority="high">
+        <img class="growers sunrise" data-src="assets/photos/sunrise-field" alt="">
+        <img class="growers walk" data-src="assets/photos/farmer-walking" alt="">
       </div>
-      <svg class="fields" aria-hidden="true" viewBox="0 0 1200 270" preserveAspectRatio="none">
-        <circle cx="912" cy="172" r="149" fill="#a2ffad" opacity=".12"/>
-        <path d="M250 270Q580 92 775 170T1200 70V270" fill="#89cf84" opacity=".23"/>
-        <path d="M195 270Q482 123 736 210T1200 112V270" fill="#79cf94" opacity=".3"/>
-        <path d="M300 270Q660 115 924 214T1200 153V270" fill="#075440" opacity=".7"/>
-        <path d="M470 270Q690 143 970 239T1200 180V270" fill="#073f35" opacity=".63"/>
-        <g stroke="#ceffcc" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"><path d="M565 102q12 -6 22 4q5 -13 19 -14M620 69q8 -3 14 4q4 -9 12 -8M585 53q6 -3 11 3q3 -8 10 -7"/></g>
-      </svg>
-      <img class="growers" src="assets/growers.webp" alt="" fetchpriority="high">
-      <button id="motion" aria-label="Pause motion" title="Pause motion" hidden><span>Ⅱ</span></button><div class="date"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 6q0-1 2-1h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2zM7 3v4m10-4v4M3 10h18"/></svg><time id="bulletin-date"></time></div>
-    </header>
-    <div class="totals">
-      <a href="sales.html" class="tile revenue"><svg class="wallet" viewBox="0 0 80 80" aria-hidden="true"><g transform="rotate(-10 40 40)"><rect x="8" y="23" width="61" height="42" rx="9" fill="#2a936d"/><path fill="#a7f4b8" d="M14 28L48 8l13 20z"/><circle cx="52" cy="20" r="15" fill="#f19931"/><circle cx="55" cy="20" r="14" fill="#ffda66"/><path stroke="#a25013" stroke-linecap="round" stroke-width="2" d="M50 14h10m-10 4h10m-9-4c10 0 8 8 0 8l7 5" fill="none"/><rect x="8" y="28" width="61" height="42" rx="9" fill="#64dab0"/><path d="M9 35Q9 29 18 29H63Q69 29 69 39L9 61Z" fill="#85ecc3"/><rect x="48" y="41" width="25" height="16" rx="6" fill="#207b63"/><circle cx="55" cy="49" r="3" fill="#ffda66"/></g><path d="M14 5l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffda66"/></svg><div><span>Recorded net revenue</span><strong id="metric-revenue">—</strong></div><small>View sales records →</small></a>
-      <a class="tile store" href="#markets"><i><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 9l3-6h14l3 6a3 3 0 0 1-5 2 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-5-2M9 21v-6h6v6"/></svg></i><span>Onion markets</span><div><strong id="market-total">—</strong><small></small></div><b><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></b></a>
-      <a class="tile scale" href="sales.html"><i><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M2 7l10-3 10 3M12 3v17M7 21h10M5 7l-4 8q4 5 8 0L5 7m14 0-4 8q4 5 8 0L19 7M1 15h8m6 0h8"/></svg></i><span>Total sold</span><div><strong id="metric-quantity">—</strong><small> kg</small></div><b><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></b></a>
-      <a class="tile receipt" href="#recent"><i><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2M9 9h6m-6 4h4"/></svg></i><span>Recorded sales</span><div><strong id="metric-sales">—</strong><small></small></div><b><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></b></a>
-      <p id="totals" class="visually-hidden" aria-live="polite"></p>
-      <p id="sales-status" role="status" hidden></p>
-    </div>
-    <div class="workspace">
+      <div class="hello">
+        <div class="head"><h1 id="greeting">Namaskar, farmer.</h1><p class="motto">Sell where it pays.</p></div>
     <section class="harvest-strip" id="planner" aria-label="Harvest details" data-collapsed="false">
-      <h2><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M12 22v-8M12 18Q3 18 3 9Q12 9 12 18M12 14Q12 3 21 3Q21 14 12 14"/></svg>Onion sale planner</h2>
+      <h2>Onion sale planner</h2>
       <button id="harvest-summary" type="button" class="harvest-summary" aria-controls="recommend" aria-expanded="true" hidden>Your harvest <span>Edit</span></button>
       <form id="recommend" class="bulletin-harvest-form">
         <div class="harvest-sentence">
-          <label class="ag-field">Quantity<div class="harvest-field quantity-field"><input name="quantity_kg" type="number" min="0.01" max="100000" step="any" required placeholder="e.g. 500" inputmode="decimal"><span class="unit">kg</span></div></label>
           <label class="ag-field ag-origin">Origin village<div class="harvest-field village-field"><select name="village_id" required><option value="">Loading villages…</option></select></div></label>
+          <label class="ag-field">Quantity<div class="harvest-field quantity-field"><input name="quantity_kg" type="number" min="0.01" max="100000" step="any" required placeholder="e.g. 500" inputmode="decimal"><span class="unit">kg</span></div></label>
           <label class="ag-field">Vehicle<div class="harvest-field vehicle-field"><select name="vehicle_type" required><option value="">Loading vehicles…</option></select></div></label>
         </div>
         <button type="submit" class="bulletin-primary" id="calculate-button" disabled>Show where to sell</button>
@@ -96,14 +77,7 @@
       <div id="setup-error" class="bulletin-notice" role="alert" hidden><span id="setup-error-text"></span><button type="button" class="bulletin-secondary" id="retry-setup">Retry</button></div>
     <p id="onion-sample" role="note">Demo data · Check local prices and costs before selling.</p>
     </section>
-
-
-    <section id="recent">
-      <div class="section-head"><h2><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M1 12h5l4-9 4 18 4-9h5"/></svg>Recent sales</h2><a class="circle" href="sales.html" aria-label="View sales records →"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
-      <ul id="recent-sales" class="recent-sales" aria-label="Recent recorded sales"><li>Loading recorded sales…</li></ul>
-
-    </section>
-    </div>
+        <div class="slip">
       <section class="bulletin-decision" id="recommendation-content" tabindex="-1" hidden aria-label="Selling recommendation">
         <div class="decision-top">
           <strong id="rec-window">Recommendation</strong>
@@ -127,8 +101,16 @@
           <div><span>Transport estimate</span><strong id="rec-freight">—</strong></div>
           <div><span id="other-deductions-label">Other deductions</span><strong id="rec-other">—</strong></div>
         </div>
+        <p class="why" id="rec-why"></p>
         <p class="decision-note" id="advice" aria-live="polite"></p>
+        <p class="demo" id="rec-demo">Demo data · Check local prices and costs before selling.</p>
       </section>
+        </div>
+      </div>
+    </header>
+
+    <section class="answer" aria-label="Recommendation details">
+      <div class="side">
     <section id="warnings-panel" class="bulletin-warnings" hidden aria-label="Data warnings">
       <h2>Before you decide</h2>
       <ul id="advice-warnings"></ul>
@@ -170,11 +152,22 @@
         <a id="onion-outlook" href="forecast.html" class="bulletin-link">Open price analysis →</a>
       </section>
     </div>
+      </div>
+    </section>
+
+    <section id="recent">
+      <div class="section-head"><h2>Recent sales</h2><a class="circle" href="sales.html" aria-label="View sales records →"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+      <p class="sales-line"><strong id="metric-revenue">—</strong> <span><b id="metric-quantity">—</b> <span>kg sold in</span> <b id="metric-sales">—</b> <span>sales</span></span></p>
+      <p id="totals" class="visually-hidden" aria-live="polite"></p>
+      <p id="sales-status" role="status" hidden></p>
+      <ul id="recent-sales" class="recent-sales" aria-label="Recent recorded sales"><li>Loading recorded sales…</li></ul>
+
+    </section>
 
     <section id="markets">
       <div class="section-head">
-        <h2><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 9l3-6h14l3 6a3 3 0 0 1-5 2 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-5-2M9 21v-6h6v6"/></svg>Onion markets</h2>
-        <span id="available-count"></span>
+        <h2>Onion markets</h2>
+        <span id="available-count"></span><span id="market-total" hidden></span>
         <div class="filters">
           <label><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M18 10a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0m-2 6 5 5"/></svg><input id="market-search" type="search" placeholder="Search mandis" aria-label="Search mandis"></label>
           <button aria-label="Grid view" aria-pressed="true" id="grid-view"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg></button>
@@ -184,6 +177,7 @@
       <ul id="market-list"><li>Loading supported markets…</li></ul>
       <p id="no-match" role="status" hidden>No matching mandis.</p>
     </section>
+
     <details id="other-tools">
       <summary>Other crops, trader offers and planting dates</summary>
     <section id="advisor" class="advisor-box">
