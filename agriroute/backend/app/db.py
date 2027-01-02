@@ -3,6 +3,7 @@
 Every query uses ? placeholders, which prevents SQL injection.
 """
 import sqlite3
+import time
 from contextlib import contextmanager
 
 import psycopg
@@ -136,11 +137,24 @@ def serialize(conn, table):
         conn.execute("BEGIN IMMEDIATE")
 
 
+def _open_postgres():
+    # Only retry initial DNS resolution. Never replay a transaction or email.
+    for delay in (0, 0.5, 1, 2):
+        if delay:
+            time.sleep(delay)
+        try:
+            return psycopg.connect(config.DATABASE_URL, row_factory=_records,
+                                   connect_timeout=10, prepare_threshold=None)
+        except psycopg.OperationalError as exc:
+            if delay == 2 or not any(marker in str(exc).lower() for marker in
+                                     ("resolve host", "getaddrinfo", "name resolution")):
+                raise
+
+
 @contextmanager
 def connect():
     if config.DATABASE_URL:
-        with psycopg.connect(config.DATABASE_URL, row_factory=_records, connect_timeout=10,
-                             prepare_threshold=None) as pg:
+        with _open_postgres() as pg:
             yield Postgres(pg)
         return
     conn = sqlite3.connect(config.DB_PATH, timeout=10)
