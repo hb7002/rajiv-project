@@ -78,6 +78,11 @@ CREATE TABLE IF NOT EXISTS replies (
     expires INTEGER NOT NULL,
     audio BLOB NOT NULL
 );
+CREATE TABLE IF NOT EXISTS district_months (
+    commodity TEXT NOT NULL, state TEXT NOT NULL, district TEXT NOT NULL,
+    month_key TEXT NOT NULL, median_price REAL NOT NULL, observations INTEGER NOT NULL,
+    PRIMARY KEY (commodity, state, district, month_key)
+);
 CREATE TABLE IF NOT EXISTS market_prices (
     commodity TEXT NOT NULL,
     market_id TEXT NOT NULL,
