@@ -19,7 +19,6 @@ server or Node mailer is needed. Use Python 3.13. Run from agriroute/backend.
 | OTP_MODE | Set to email for Brevo. Use console only for local tests. |
 | BREVO_API_KEY | Create an API key under Brevo Settings, SMTP & API, API Keys & MCP. |
 | BREVO_SENDER_EMAIL | Verify this sender in Brevo. A Gmail app password is unnecessary. |
-| DATA_GOV_API_KEY | Use the key in your data.gov.in account for live imports. CSV imports also work without a key. |
 | ORS_API_KEY | Optional road distances. Manual trip costs work offline. |
 
 ### PostgreSQL and old accounts
@@ -63,7 +62,7 @@ BREVO_SENDER_EMAIL in its secrets. Set ORS_API_KEY if needed. Frontend and
 backend share the generated origin. The free host can sleep when idle.
 No deployment or message delivery is triggered by these local files.
 
-For daily imports, place DATABASE_URL and DATA_GOV_API_KEY in GitHub Actions
+For daily imports, place DATABASE_URL in GitHub Actions
 repository secrets and enable the repository variable ENABLE_MANDI_IMPORT=true.
 After the workflow reaches the default branch, run Import daily mandi prices
 manually first. The scheduled run is at 19:07 IST and may be delayed.
@@ -119,7 +118,6 @@ valid live import. No changes are needed to data/*.csv for /insights.
 
 | Setting in .env | Purpose |
 | --- | --- |
-| DATA_GOV_API_KEY | Daily [data.gov.in](https://www.data.gov.in/) prices |
 | ORS_API_KEY | [Openrouteservice](https://openrouteservice.org/) address geocoding and road distances |
 | TWILIO_SID, TWILIO_TOKEN | Twilio Account SID and Auth Token for signed inbound requests, outbound messages and media |
 | TWILIO_FROM | SMS-enabled sender for outbound SMS, including daily alerts |
@@ -262,12 +260,14 @@ IDs use only lowercase letters, digits and _. Restart the server after changing 
     python -m scripts.fetch_mandis --sample      (FAKE, no key needed)
     python -m scripts.fetch_mandis               (real; run once a day)
 
-For real data: sign up at data.gov.in, copy your API key from My Account, then set it.
-    $env:DATA_GOV_API_KEY="your-key"      (Windows PowerShell)
-    export DATA_GOV_API_KEY="your-key"    (Mac or Linux)
-Use your own key, not the public sample key, which returns very few rows.
-A mandi appears after it has reported onion on a day you ran the script.
-The live API has not been tested with this code; only a copy of its reply format.
+Daily reports come from the [India API Agmarknet mirror](https://api.dharun.dev/docs/mandi).
+No government API key is used. Reports may lag or be missing for individual crops.
+Run python -m scripts.fetch_mandis --all --timeout 20 for a manual refresh.
+Only fresh successful imports trigger cleanup for that crop. Keep PRICE_RETENTION_DAYS=90
+for recent trends and forecasts. Older district monthly medians are retained for
+three complete prior calendar years plus the current year. Sales and accounts are
+preserved. Old daily benchmarks can disappear from past sales after cleanup.
+A failed feed keeps the last data, and storage is not a hard byte cap.
 
 ## Settings and keys
 In Brevo, verify a sender in Settings > Senders, Domains & Dedicated IPs.
